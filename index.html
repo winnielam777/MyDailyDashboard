@@ -1391,13 +1391,15 @@
 
 				} else {
 
-					generateMockKmbEtas();
+					//generateMockKmbEtas();
+					useLastGoodBusEtas();
 
 				}
 
             } catch (err) {
                 console.warn("KMB API offline/blocked, using target timestamp calculation mode", err);
-                generateMockKmbEtas();
+                //generateMockKmbEtas();
+				useLastGoodBusEtas();
             } finally {
                 if (syncIcon) syncIcon.classList.remove('animate-spin');
                 
@@ -1455,8 +1457,6 @@
 			lastGoodBusTime =
 			    new Date();
 			
-			cachedBusEtas.forEach(r => {
-
 			cachedBusEtas.forEach(r => {
 
 				const uniqueMap = {};
