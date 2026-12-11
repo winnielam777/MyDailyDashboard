@@ -1391,14 +1391,12 @@
 
 				} else {
 
-					//generateMockKmbEtas();
 					useLastGoodBusEtas();
 
 				}
 
             } catch (err) {
                 console.warn("KMB API offline/blocked, using target timestamp calculation mode", err);
-                //generateMockKmbEtas();
 				useLastGoodBusEtas();
             } finally {
                 if (syncIcon) syncIcon.classList.remove('animate-spin');
