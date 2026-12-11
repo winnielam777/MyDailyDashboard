@@ -865,6 +865,14 @@
 		let lastGoodBusEtas = [];
 		let lastGoodBusTime = null;
 		
+		const BUS_CACHE_MAX_MINUTES = 10;
+		
+		const BUS_CACHE_STORAGE_KEY =
+		    'lastGoodBusEtas';
+		
+		const BUS_CACHE_TIME_KEY =
+		    'lastGoodBusTime';
+		
 		let kmbRefreshSeconds = 60;
 		
         // International City Config (Default: 福岡 Fukuoka)
@@ -1390,22 +1398,12 @@
 					);
 
 				} else {
-
-				    if (!useLastGoodBusEtas()) {
-				
-				        generateMockKmbEtas();
-				
-				    }
-
+					useLastGoodBusEtas();
 				}
 
             } catch (err) {
                 console.warn("KMB API offline/blocked, using target timestamp calculation mode", err);
-			    if (!useLastGoodBusEtas()) {
-			
-			        generateMockKmbEtas();
-			
-			    }
+				useLastGoodBusEtas();
             } finally {
                 if (syncIcon) syncIcon.classList.remove('animate-spin');
                 
@@ -1463,6 +1461,8 @@
 			lastGoodBusTime =
 			    new Date();
 			
+			saveBusCache();
+			
 			cachedBusEtas.forEach(r => {
 
 				const uniqueMap = {};
@@ -1496,14 +1496,90 @@
 
             renderBusEtaList();
         }
+		
+		function saveBusCache() {
+		
+		    try {
+		
+		        localStorage.setItem(
+		            BUS_CACHE_STORAGE_KEY,
+		            JSON.stringify(
+		                lastGoodBusEtas
+		            )
+		        );
+		
+		        localStorage.setItem(
+		            BUS_CACHE_TIME_KEY,
+		            lastGoodBusTime
+		                ? lastGoodBusTime.toISOString()
+		                : ''
+		        );
+		
+		    }
+		    catch(err) {
+		
+		        console.warn(
+		            'Save bus cache failed',
+		            err
+		        );
+		
+		    }
+		}
 
+		function loadBusCache() {
+		
+		    try {
+		
+		        const data =
+		            localStorage.getItem(
+		                BUS_CACHE_STORAGE_KEY
+		            );
+		
+		        const time =
+		            localStorage.getItem(
+		                BUS_CACHE_TIME_KEY
+		            );
+		
+		        if (data) {
+		
+		            lastGoodBusEtas =
+		                JSON.parse(data);
+		
+		        }
+		
+		        if (time) {
+		
+		            lastGoodBusTime =
+		                new Date(time);
+		
+		        }
+		
+		    }
+		    catch(err) {
+		
+		        console.warn(
+		            'Load bus cache failed',
+		            err
+		        );
+		
+		    }
+		}		
+		
 		function useLastGoodBusEtas() {
-		
-		    if (
-		        lastGoodBusEtas &&
-		        lastGoodBusEtas.length > 0
-		    ) {
-		
+
+			const cacheAgeMinutes =
+					lastGoodBusTime
+						? (
+							Date.now() -
+							lastGoodBusTime.getTime()
+						  ) / 60000
+						: 999;
+			
+				if (
+				    lastGoodBusEtas &&
+				    lastGoodBusEtas.length > 0 &&
+				    cacheAgeMinutes <= BUS_CACHE_MAX_MINUTES
+				)		
 		        cachedBusEtas =
 		            JSON.parse(
 		                JSON.stringify(
@@ -1546,7 +1622,30 @@
 		        return true;
 		    }
 		
-		    return false;
+			const container =
+			    document.getElementById(
+			        'kmb-eta-container'
+			    );
+			
+			if (container) {
+			
+			    container.innerHTML = `
+			        <div class="p-6 text-center">
+			
+			            <div class="text-red-400 font-bold mb-2">
+			                ⚠ 無法取得九巴資料
+			            </div>
+			
+			            <div class="text-slate-400 text-xs">
+			                請稍後重新整理
+			            </div>
+			
+			        </div>
+			    `;
+			}
+			
+			return false;
+
 		}
 		
         function generateMockKmbEtas() {
@@ -3557,38 +3656,50 @@ BUS_AREAS[currentArea]
 			`資料: 香港天文台 / 九巴 · ${APP_VERSION} · Build ${BUILD_DATE}`;
 			
 			loadFavorites();
-
+			
 			renderFavorites();
-
+			
+			loadBusCache();
+			
 			await loadKmbGlobalStops();
 			await loadCitybusGlobalStops();
-
-			// comment out due to not yet ready
-            //await fetchLiveCyclones();
 			
-			//setInterval(
-			//fetchLiveCyclones,
-			//30 * 60 * 1000
-			//);			
-
-			// Set header for default station (LT421 麗港公園)
-            updateStationHeader();
-
-            // 1. Start live digital clock
-            startClocks();
-
-            // 2. Fetch current HKO weather & 9-day forecast
-            fetchHKWeather();
-
-            // 3. Fetch KMB bus arrival times for default stop LT421
-            fetchKmbEta();
-
-            // 4. Start 1-second countdown engine for bus ETAs
-            startBusCountdownLoop();
-
-            // 5. Fetch default international city (福岡 Fukuoka)
-            fetchIntlCityWeather(currentIntlCityKey);
-
+			updateStationHeader();
+			
+			startClocks();
+			
+			fetchHKWeather();
+			
+			//
+			// v31.2
+			// Restore cached bus ETA immediately
+			//
+			if (
+			    lastGoodBusEtas &&
+			    lastGoodBusEtas.length > 0
+			) {
+			
+			    cachedBusEtas =
+			        JSON.parse(
+			            JSON.stringify(
+			                lastGoodBusEtas
+			            )
+			        );
+			
+			    renderBusEtaList();
+			}
+			
+			//
+			// Fetch latest ETA in background
+			//
+			fetchKmbEta();
+			
+			startBusCountdownLoop();
+			
+			fetchIntlCityWeather(
+			    currentIntlCityKey
+			);
+			
             // Auto-refresh weather every 30 minutes
             setInterval(fetchHKWeather, 30 * 60 * 1000);
         };
