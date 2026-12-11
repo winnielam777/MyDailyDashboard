@@ -857,11 +857,15 @@
 
 
         // Cached ETA store for dynamic decrementing calculation
-        let kmbGlobalStops = [];
+		let kmbGlobalStops = [];
 		let citybusGlobalStops = [];
-		let cachedBusEtas = []; 
+		let cachedBusEtas = [];
 		
-        let kmbRefreshSeconds = 60;
+		// v31
+		let lastGoodBusEtas = [];
+		let lastGoodBusTime = null;
+		
+		let kmbRefreshSeconds = 60;
 		
         // International City Config (Default: 福岡 Fukuoka)
         let currentIntlCityKey = 'fukuoka';
@@ -1439,6 +1443,19 @@
             });
 
             cachedBusEtas = Object.values(routeMap);
+
+			// v31 - keep last successful copy
+			lastGoodBusEtas =
+			    JSON.parse(
+			        JSON.stringify(
+			            cachedBusEtas
+			        )
+			    );
+			
+			lastGoodBusTime =
+			    new Date();
+			
+			cachedBusEtas.forEach(r => {
 
 			cachedBusEtas.forEach(r => {
 
