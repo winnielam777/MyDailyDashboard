@@ -1391,13 +1391,21 @@
 
 				} else {
 
-					useLastGoodBusEtas();
+				    if (!useLastGoodBusEtas()) {
+				
+				        generateMockKmbEtas();
+				
+				    }
 
 				}
 
             } catch (err) {
                 console.warn("KMB API offline/blocked, using target timestamp calculation mode", err);
-				useLastGoodBusEtas();
+			    if (!useLastGoodBusEtas()) {
+			
+			        generateMockKmbEtas();
+			
+			    }
             } finally {
                 if (syncIcon) syncIcon.classList.remove('animate-spin');
                 
@@ -1489,6 +1497,58 @@
             renderBusEtaList();
         }
 
+		function useLastGoodBusEtas() {
+		
+		    if (
+		        lastGoodBusEtas &&
+		        lastGoodBusEtas.length > 0
+		    ) {
+		
+		        cachedBusEtas =
+		            JSON.parse(
+		                JSON.stringify(
+		                    lastGoodBusEtas
+		                )
+		            );
+		
+		        renderBusEtaList();
+		
+		        const container =
+		            document.getElementById(
+		                'kmb-eta-container'
+		            );
+		
+		        if (
+		            container &&
+		            lastGoodBusTime
+		        ) {
+		
+		            const hh =
+		                String(
+		                    lastGoodBusTime.getHours()
+		                ).padStart(2,'0');
+		
+		            const mm =
+		                String(
+		                    lastGoodBusTime.getMinutes()
+		                ).padStart(2,'0');
+		
+		            container.insertAdjacentHTML(
+		                'afterbegin',
+		                `
+		                <div class="mb-2 p-2 rounded bg-amber-950/40 border border-amber-700 text-[11px] text-amber-300">
+		                    ⚠ 使用快取資料 (${hh}:${mm})
+		                </div>
+		                `
+		            );
+		        }
+		
+		        return true;
+		    }
+		
+		    return false;
+		}
+		
         function generateMockKmbEtas() {
             const now = Date.now();
             
