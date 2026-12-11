@@ -3099,24 +3099,6 @@
 			renderFavorites();
 		}
 
-		function getRecentStops(limit = 5) {
-		
-		    return [...favoriteStops]
-		
-		        .filter(
-		            x => x.lastUsed
-		        )
-		
-		        .sort(
-		            (a, b) =>
-		                (b.lastUsed || 0) -
-		                (a.lastUsed || 0)
-		        )
-		
-		        .slice(0, limit);
-		
-		}
-		
 		function renderFavorites() {
 
 			const panel =
@@ -3157,44 +3139,10 @@
 
 				});
 
-			const recentStops =
-			    getRecentStops(5);
-			
-			let recentHtml = '';
-			
-			if (
-			    !favoriteSearchKeyword &&
-			    recentStops.length > 0
-			) {
-			
-			    recentHtml =
-			    `
-			    <div class="mb-2">
-			
-			        <div class="text-xs font-bold text-cyan-300 mb-1">
-			            🕘 最近使用
-			        </div>
-			
-			        ${
-			            recentStops.map(stop => `
-			                <button
-			                    onclick="loadFavoriteStop('${stop.hash}')"
-			                    class="block w-full text-left px-2 py-1 mb-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-cyan-200">
-			                    ${stop.name}
-			                </button>
-			            `).join('')
-			        }
-			
-			    </div>
-			    `;
-			}
-						
 			panel.innerHTML =
-			recentHtml
-			+
 			`
 			<div class="mb-2 text-xs font-bold text-amber-300">
-			    ⭐ 我的收藏站 (${favoriteStops.length})
+				⭐ 我的收藏站 (${favoriteStops.length})
 			</div>
 			`
 			+
