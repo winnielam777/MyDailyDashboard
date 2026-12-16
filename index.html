@@ -9,7 +9,7 @@
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 	<script>
 		const APP_NAME = '出門前睇睇';
-		const APP_VERSION = 'v30.4';
+		const APP_VERSION = 'v30.6';
 		const BUILD_DATE = '2026-12-16';
 		tailwind.config = {
 			theme: {
@@ -231,7 +231,8 @@
 				<div>
 					<select id="intl-city-select" onchange="changeIntlCity(this.value)"
 						class="bg-slate-800 border border-slate-700 text-amber-300 text-xs font-semibold rounded px-2 py-1 focus:ring-1 focus:ring-amber-400 focus:outline-none">
-						<option value="fukuoka" selected>福岡 Fukuoka (default)</option>
+						<option value="custom" selected>🌏 Current Trip</option>
+						<option value="fukuoka">福岡 Fukuoka</option>						
 						<option value="tokyo">東京 Tokyo</option>
 						<option value="taipei">台北 Taipei</option>
 						<option value="taichung">台中 Taichung</option>
@@ -881,9 +882,28 @@
 		let kmbRefreshSeconds = 60;
 
 		// International City Config (Default: 福岡 Fukuoka)
-		let currentIntlCityKey = 'fukuoka';
+		let currentIntlCityKey = 'custom';
+
+		const CURRENT_TRIP_CITY = {
+
+			name: '台中',
+
+			enName: 'Taichung',
+
+			timezone: 'Asia/Taipei',
+
+			tag: 'CST UTC+8',
+
+			diffText: '與香港相同時區',
+
+			lat: 24.1477,
+
+			lng: 120.6736
+
+		};
 
 		const INTL_CITIES = {
+			custom: CURRENT_TRIP_CITY,
 			fukuoka: {name: '福岡', enName: 'Fukuoka', timezone: 'Asia/Tokyo', tag: 'JST UTC+9', diffText: '較香港快 1 小時', lat: 33.5902, lng: 130.4017},
 			tokyo: {name: '東京', enName: 'Tokyo', timezone: 'Asia/Tokyo', tag: 'JST UTC+9', diffText: '較香港快 1 小時', lat: 35.6762, lng: 139.6503},
 			taipei: {name: '台北', enName: 'Taipei', timezone: 'Asia/Taipei', tag: 'CST UTC+8', diffText: '與香港相同時區', lat: 25.0330, lng: 121.5654},
