@@ -870,6 +870,12 @@
 		let lastGoodBusEtas = [];
 		let lastGoodBusTime = null;
 
+		const BUS_CACHE_STORAGE_KEY =
+			'busEtaCache';
+
+		const BUS_CACHE_TIME_KEY =
+			'busEtaCacheTime';
+
 		let kmbRefreshSeconds = 60;
 
 		// International City Config (Default: 福岡 Fukuoka)
@@ -1368,8 +1374,8 @@
 					}
 				}
 
-				if (false) {
-					//if (combinedData.length > 0) {
+				//if (false) {
+				if (combinedData.length > 0) {
 
 					processKmbEtaData(
 						combinedData
@@ -1412,6 +1418,7 @@
 		}
 
 		function processKmbEtaData(rawData) {
+
 			const routeMap = {};
 
 			rawData.forEach(item => {
@@ -1459,6 +1466,8 @@
 			lastGoodBusTime =
 				new Date();
 
+			saveBusCache();
+
 			cachedBusEtas.forEach(r => {
 
 				const uniqueMap = {};
@@ -1491,6 +1500,36 @@
 			});
 
 			renderBusEtaList();
+		}
+
+		function saveBusCache() {
+
+			try {
+
+				localStorage.setItem(
+					BUS_CACHE_STORAGE_KEY,
+					JSON.stringify(
+						lastGoodBusEtas
+					)
+				);
+
+				localStorage.setItem(
+					BUS_CACHE_TIME_KEY,
+					lastGoodBusTime
+						? lastGoodBusTime.toISOString()
+						: ''
+				);
+
+			}
+			catch (err) {
+
+				console.warn(
+					'Save bus cache failed',
+					err
+				);
+
+			}
+
 		}
 
 		function useLastGoodBusEtas() {
