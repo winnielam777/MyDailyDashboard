@@ -9,7 +9,7 @@
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 	<script>
 		const APP_NAME = '出門前睇睇';
-		const APP_VERSION = 'v30.2';
+		const APP_VERSION = 'v30.2.2';
 		const BUILD_DATE = '2026-10-10';
 		tailwind.config = {
 			theme: {
@@ -1492,6 +1492,30 @@
 			});
 
 			renderBusEtaList();
+		}
+
+		function useLastGoodBusEtas() {
+
+			if (
+				!lastGoodBusEtas ||
+				lastGoodBusEtas.length === 0
+			) {
+
+				return false;
+
+			}
+
+			cachedBusEtas =
+				JSON.parse(
+					JSON.stringify(
+						lastGoodBusEtas
+					)
+				);
+
+			renderBusEtaList();
+
+			return true;
+
 		}
 
 		function generateMockKmbEtas() {
