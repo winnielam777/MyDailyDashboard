@@ -4,12 +4,12 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-	<title>出門前睇睇</title>
+	<title>出街前一睇</title>
 	<script src="https://cdn.tailwindcss.com"></script>
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 	<script>
 		const APP_NAME = '出門前睇睇';
-		const APP_VERSION = 'v30.3';
+		const APP_VERSION = 'v30.4';
 		const BUILD_DATE = '2026-12-16';
 		tailwind.config = {
 			theme: {
@@ -876,6 +876,8 @@
 		const BUS_CACHE_TIME_KEY =
 			'busEtaCacheTime';
 
+		const BUS_CACHE_MAX_MINUTES = 30;
+
 		let kmbRefreshSeconds = 60;
 
 		// International City Config (Default: 福岡 Fukuoka)
@@ -1395,8 +1397,29 @@
 						!useLastGoodBusEtas()
 					) {
 
-						generateMockKmbEtas();
+						const container =
+							document.getElementById(
+								'kmb-eta-container'
+							);
 
+						if (container) {
+
+							container.innerHTML =
+							`
+							<div class="p-4 text-center">
+
+								<div class="text-red-400 font-bold">
+									無法取得巴士資料
+								</div>
+
+								<div class="text-slate-400 text-xs mt-2">
+									請稍後再試
+								</div>
+
+							</div>
+							`;
+
+						}
 					}
 
 				}
@@ -1412,7 +1435,29 @@
 					!useLastGoodBusEtas()
 				) {
 
-					generateMockKmbEtas();
+					const container =
+						document.getElementById(
+							'kmb-eta-container'
+						);
+
+					if (container) {
+
+						container.innerHTML =
+						`
+						<div class="p-4 text-center">
+
+							<div class="text-red-400 font-bold">
+								無法取得巴士資料
+							</div>
+
+							<div class="text-slate-400 text-xs mt-2">
+								請稍後再試
+							</div>
+
+						</div>
+						`;
+
+					}
 
 				}
 
@@ -1586,9 +1631,19 @@
 
 		function useLastGoodBusEtas() {
 
+			const cacheAgeMinutes =
+				lastGoodBusTime
+					? (
+						Date.now() -
+						lastGoodBusTime.getTime()
+					) / 60000
+					: 9999;
+
 			if (
 				!lastGoodBusEtas ||
-				lastGoodBusEtas.length === 0
+				lastGoodBusEtas.length === 0 ||
+				cacheAgeMinutes >
+					BUS_CACHE_MAX_MINUTES
 			) {
 
 				return false;
@@ -1614,24 +1669,23 @@
 				lastGoodBusTime
 			) {
 
-				const hh =
-					String(
-						lastGoodBusTime.getHours()
-					).padStart(2, '0');
+				const ageMinutes =
+					Math.floor(
+						(
+							Date.now() -
+							lastGoodBusTime.getTime()
+						) / 60000
+					);
 
-				const mm =
-					String(
-						lastGoodBusTime.getMinutes()
-					).padStart(2, '0');
+				container.insertAdjacentHTML(
+					'afterbegin',
+					`
+					<div class="mb-2 p-2 rounded border border-amber-700 bg-amber-950/30 text-[11px] text-amber-300">
+						⚠ 使用快取資料 (${ageMinutes} 分鐘前)
+					</div>
+					`
+				);
 
-				// container.insertAdjacentHTML(
-				// 	'afterbegin',
-				// 	`
-				// 	<div class="mb-2 p-2 rounded border border-amber-700 bg-amber-950/30 text-[11px] text-amber-300">
-				// 		⚠ 使用快取資料 (${hh}:${mm})
-				// 	</div>
-				// 	`
-				// );
 			}
 
 			return true;
