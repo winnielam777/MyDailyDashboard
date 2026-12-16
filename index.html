@@ -1232,13 +1232,21 @@
 
 			cachedBusEtas = [];
 
-			const container = document.getElementById('kmb-eta-container');
-			if (container) {
+			const container =
+				document.getElementById(
+					'kmb-eta-container'
+				);
+
+			if (
+				container &&
+				cachedBusEtas.length === 0
+			) {
+
 				container.innerHTML = `
-            <div class="p-4 text-center text-slate-400 text-xs">
-            載入中...
-            </div>
-            `;
+				<div class="p-4 text-center text-slate-400 text-xs">
+				載入中...
+				</div>
+				`;
 			}
 
 			if (syncIcon) syncIcon.classList.add('animate-spin');
