@@ -9,7 +9,7 @@
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 	<script>
 		const APP_NAME = '出門前睇睇';
-		const APP_VERSION = 'v30.2';
+		const APP_VERSION = 'v30.3';
 		const BUILD_DATE = '2026-10-10';
 		tailwind.config = {
 			theme: {
@@ -1368,7 +1368,8 @@
 					}
 				}
 
-				if (combinedData.length > 0) {
+				//if (combinedData.length > 0) {
+				if (false) {
 
 					processKmbEtaData(
 						combinedData
@@ -1511,6 +1512,36 @@
 				);
 
 			renderBusEtaList();
+
+			const container =
+				document.getElementById(
+					'kmb-eta-container'
+				);
+
+			if (
+				container &&
+				lastGoodBusTime
+			) {
+
+				const hh =
+					String(
+						lastGoodBusTime.getHours()
+					).padStart(2, '0');
+
+				const mm =
+					String(
+						lastGoodBusTime.getMinutes()
+					).padStart(2, '0');
+
+				container.insertAdjacentHTML(
+					'afterbegin',
+					`
+					<div class="mb-2 p-2 rounded border border-amber-700 bg-amber-950/30 text-[11px] text-amber-300">
+						⚠ 使用快取資料 (${hh}:${mm})
+					</div>
+					`
+				);
+			}
 
 			return true;
 
