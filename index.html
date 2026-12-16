@@ -1813,7 +1813,30 @@
 
 				if (kmbRefreshSeconds <= 0) {
 					kmbRefreshSeconds = 60;
-					fetchKmbEta();
+					//
+					// v30.3
+					// Restore cached ETA immediately
+					//
+					if (
+						lastGoodBusEtas &&
+						lastGoodBusEtas.length > 0
+					) {
+
+						cachedBusEtas =
+							JSON.parse(
+								JSON.stringify(
+									lastGoodBusEtas
+								)
+							);
+
+						renderBusEtaList();
+
+					}
+
+					//
+					// Fetch latest ETA
+					//
+					fetchKmbEta();					
 				}
 			}, 1000);
 		}
