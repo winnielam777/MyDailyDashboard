@@ -10,7 +10,7 @@
 	<script>
 		const APP_NAME = '出門前睇睇';
 		const APP_VERSION = 'v30.3';
-		const BUILD_DATE = '2026-10-10';
+		const BUILD_DATE = '2026-12-16';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -1532,6 +1532,50 @@
 
 		}
 
+		function loadBusCache() {
+
+			try {
+
+				const cacheData =
+					localStorage.getItem(
+						BUS_CACHE_STORAGE_KEY
+					);
+
+				const cacheTime =
+					localStorage.getItem(
+						BUS_CACHE_TIME_KEY
+					);
+
+				if (cacheData) {
+
+					lastGoodBusEtas =
+						JSON.parse(
+							cacheData
+						);
+
+				}
+
+				if (cacheTime) {
+
+					lastGoodBusTime =
+						new Date(
+							cacheTime
+						);
+
+				}
+
+			}
+			catch (err) {
+
+				console.warn(
+					'Load bus cache failed',
+					err
+				);
+
+			}
+
+		}
+
 		function useLastGoodBusEtas() {
 
 			if (
@@ -1572,14 +1616,14 @@
 						lastGoodBusTime.getMinutes()
 					).padStart(2, '0');
 
-				container.insertAdjacentHTML(
-					'afterbegin',
-					`
-					<div class="mb-2 p-2 rounded border border-amber-700 bg-amber-950/30 text-[11px] text-amber-300">
-						⚠ 使用快取資料 (${hh}:${mm})
-					</div>
-					`
-				);
+				// container.insertAdjacentHTML(
+				// 	'afterbegin',
+				// 	`
+				// 	<div class="mb-2 p-2 rounded border border-amber-700 bg-amber-950/30 text-[11px] text-amber-300">
+				// 		⚠ 使用快取資料 (${hh}:${mm})
+				// 	</div>
+				// 	`
+				// );
 			}
 
 			return true;
@@ -3595,6 +3639,8 @@
 			loadFavorites();
 
 			renderFavorites();
+
+			loadBusCache();
 
 			loadKmbGlobalStops();
 			loadCitybusGlobalStops();
