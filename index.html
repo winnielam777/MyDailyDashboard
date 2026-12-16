@@ -9,7 +9,7 @@
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 	<script>
 		const APP_NAME = '出門前睇睇';
-		const APP_VERSION = 'v30.6';
+		const APP_VERSION = 'v30.5';
 		const BUILD_DATE = '2026-12-16';
 		tailwind.config = {
 			theme: {
@@ -232,7 +232,7 @@
 					<select id="intl-city-select" onchange="changeIntlCity(this.value)"
 						class="bg-slate-800 border border-slate-700 text-amber-300 text-xs font-semibold rounded px-2 py-1 focus:ring-1 focus:ring-amber-400 focus:outline-none">
 						<option value="custom" selected>🌏 Current Trip</option>
-						<option value="fukuoka">福岡 Fukuoka</option>						
+						<option value="fukuoka">福岡 Fukuoka</option>
 						<option value="tokyo">東京 Tokyo</option>
 						<option value="taipei">台北 Taipei</option>
 						<option value="taichung">台中 Taichung</option>
@@ -884,8 +884,30 @@
 		// International City Config (Default: 福岡 Fukuoka)
 		let currentIntlCityKey = 'custom';
 
-		const CURRENT_TRIP_CITY = {
+		// const CURRENT_TRIP_CITY = {
 
+		// 	name: '名古屋',
+
+		// 	enName: 'Nagoya',
+
+		// 	timezone: 'Asia/Tokyo',
+
+		// 	tag: 'JST UTC+9',
+
+		// 	diffText: '較香港快 1 小時',
+
+		// 	lat: 35.1815,
+
+		// 	lng: 136.9066
+
+		// };
+
+		
+		const CURRENT_TRIP_CITY = {
+			//
+			// Change ONLY this block
+			// before each trip
+			//
 			name: '台中',
 
 			enName: 'Taichung',
@@ -1425,7 +1447,7 @@
 						if (container) {
 
 							container.innerHTML =
-							`
+								`
 							<div class="p-4 text-center">
 
 								<div class="text-red-400 font-bold">
@@ -1463,7 +1485,7 @@
 					if (container) {
 
 						container.innerHTML =
-						`
+							`
 						<div class="p-4 text-center">
 
 							<div class="text-red-400 font-bold">
@@ -1663,7 +1685,7 @@
 				!lastGoodBusEtas ||
 				lastGoodBusEtas.length === 0 ||
 				cacheAgeMinutes >
-					BUS_CACHE_MAX_MINUTES
+				BUS_CACHE_MAX_MINUTES
 			) {
 
 				return false;
@@ -1918,7 +1940,7 @@
 					//
 					// Fetch latest ETA
 					//
-					fetchKmbEta();					
+					fetchKmbEta();
 				}
 			}, 1000);
 		}
