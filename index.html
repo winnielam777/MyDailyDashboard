@@ -9,7 +9,7 @@
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 	<script>
 		const APP_NAME = '出門前睇睇';
-		const APP_VERSION = 'v30.2.2';
+		const APP_VERSION = 'v30.2';
 		const BUILD_DATE = '2026-10-10';
 		tailwind.config = {
 			theme: {
@@ -1368,26 +1368,6 @@
 					}
 				}
 
-				<!-- console.log( -->
-				<!-- 'Current Area:', -->
-				<!-- currentArea -->
-				<!-- ); -->
-
-				<!-- console.log( -->
-				<!-- 'Current Stop:', -->
-				<!-- currentStop -->
-				<!-- ); -->
-
-				<!-- console.log( -->
-				<!-- 'Stand Keys:', -->
-				<!-- standKeys -->
-				<!-- ); -->
-
-				<!-- console.log( -->
-				<!-- 'Combined Records:', -->
-				<!-- combinedData.length -->
-				<!-- ); -->
-
 				if (combinedData.length > 0) {
 
 					processKmbEtaData(
@@ -1396,13 +1376,31 @@
 
 				} else {
 
-					generateMockKmbEtas();
+					if (
+						!useLastGoodBusEtas()
+					) {
+
+						generateMockKmbEtas();
+
+					}
 
 				}
 
 			} catch (err) {
-				console.warn("KMB API offline/blocked, using target timestamp calculation mode", err);
-				generateMockKmbEtas();
+
+				console.warn(
+					"KMB API offline/blocked",
+					err
+				);
+
+				if (
+					!useLastGoodBusEtas()
+				) {
+
+					generateMockKmbEtas();
+
+				}
+
 			} finally {
 				if (syncIcon) syncIcon.classList.remove('animate-spin');
 
