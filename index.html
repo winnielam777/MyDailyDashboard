@@ -3610,69 +3610,77 @@
 
 		<!-- } -->
 
-		function onPresetSelectChange(code) {
+				function onPresetSelectChange(code) {
 
-			if (code === 'AREA_LAGUNA') {
+					// HOME AREA
+					if (code === 'AREA_LAGUNA') {
 
-				currentArea = '麗港附近';
+						currentArea = '麗港附近';
+						currentStop = BUS_STANDS['LT421_R'];
 
-				currentStop =
-					BUS_STANDS['LT421_R'];
+						updateStationHeader();
+						renderAreaSummary();
 
-				updateStationHeader();
-				renderAreaSummary();
-				fetchKmbEta(true);
+						// v30.7 - Auto close settings
+						closeStopModal();
 
-				return;
-			}
+						fetchKmbEta(true);
 
-			if (code === 'AREA_OFFICE') {
+						return;
+					}
 
-				currentArea = '九龍灣返工';
+					// OFFICE AREA
+					if (code === 'AREA_OFFICE') {
 
-				currentStop =
-					BUS_STANDS['KT322_N'];
+						currentArea = '九龍灣返工';
+						currentStop = BUS_STANDS['KT322_N'];
 
-				updateStationHeader();
-				renderAreaSummary();
-				fetchKmbEta(true);
+						updateStationHeader();
+						renderAreaSummary();
 
-				return;
-			}
+						// v30.7 - Auto close settings
+						closeStopModal();
 
-			<!-- *********************************************************** -->
-			if (code === 'AREA_KT_PIER') {
+						fetchKmbEta(true);
 
-				currentArea = 'W2走左';
+						return;
+					}
 
-				currentStop =
-					BUS_STANDS['KT216_N'];
+					// KT PIER AREA
+					if (code === 'AREA_KT_PIER') {
 
-				updateStationHeader();
-				renderAreaSummary();
-				fetchKmbEta(true);
+						currentArea = 'W2走左';
+						currentStop = BUS_STANDS['KT216_N'];
 
-				return;
-			}
+						updateStationHeader();
+						renderAreaSummary();
 
+						// v30.7 - Auto close settings
+						closeStopModal();
 
-			const standKey =
-				`${code}_N`;
+						fetchKmbEta(true);
 
-			if (BUS_STANDS[standKey]) {
+						return;
+					}
 
-				currentArea = code;
+					// INDIVIDUAL BUS STOP
+					const standKey = `${code}_N`;
 
-				currentStop =
-					BUS_STANDS[standKey];
+					if (BUS_STANDS[standKey]) {
 
-				updateStationHeader();
-				renderAreaSummary();
-				fetchKmbEta(true);
+						currentArea = code;
+						currentStop = BUS_STANDS[standKey];
 
-			}
+						updateStationHeader();
+						renderAreaSummary();
 
-		}
+						// v30.7 - Auto close settings
+						closeStopModal();
+
+						fetchKmbEta(true);
+					}
+
+				}
 
 		function applyManualStopInput() {
 
