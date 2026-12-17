@@ -9,8 +9,8 @@
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 	<script>
 		const APP_NAME = '出門前睇睇';
-		const APP_VERSION = 'v30.9.3';
-		const BUILD_DATE = '2026-12-17 17:30';
+		const APP_VERSION = 'v30.9.4';
+		const BUILD_DATE = '2026-12-17 17:48';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -201,19 +201,13 @@
 				<!-- End v30.8 Quick Area Switch -->
 
 				<!-- v30.9.0 ETA Status Indicator -->
-				<div
-					id="kmb-eta-status"
-					role="status"
-					aria-live="polite"
-					class="mb-3 px-3 py-2 rounded-lg
+				<div id="kmb-eta-status" role="status" aria-live="polite" class="mb-3 px-3 py-2 rounded-lg
 						bg-slate-800/60
 						border border-slate-700
 						flex items-center gap-2
 						text-[11px] text-slate-300">
 
-					<span
-						id="kmb-status-dot"
-						class="w-2 h-2 rounded-full bg-slate-400 flex-shrink-0">
+					<span id="kmb-status-dot" class="w-2 h-2 rounded-full bg-slate-400 flex-shrink-0">
 					</span>
 
 					<span id="kmb-status-text">
@@ -904,6 +898,20 @@
 		let stopRouteCountCache = {};
 		let stopRoutePreviewCache = {};
 
+		// v30.9.4 - Get unique identifier for current bus selection
+		function getCurrentBusScope() {
+
+			if (currentStop?.global) {
+				return 'GLOBAL:' + currentStop.hash;
+			}
+
+			if (BUS_AREAS[currentArea]) {
+				return 'AREA:' + currentArea;
+			}
+
+			return 'STOP:' + currentStop.hash;
+		}
+
 		function getAreaStandKeys() {
 			return BUS_AREAS[currentArea] || [];
 		}
@@ -917,6 +925,11 @@
 		// v30.2 Bus Cache
 		let lastGoodBusEtas = [];
 		let lastGoodBusTime = null;
+
+		// v30.9.4 - Identify the Area or stop owning the cache
+		let lastGoodBusScope = null;
+
+		const BUS_CACHE_SCOPE_KEY = 'busEtaCacheScope';
 
 		const BUS_CACHE_STORAGE_KEY =
 			'busEtaCache';
@@ -1705,6 +1718,10 @@
 			lastGoodBusTime =
 				new Date();
 
+			// v30.9.4 - Record cache ownership
+			lastGoodBusScope =
+				getCurrentBusScope();
+
 			saveBusCache();
 
 			cachedBusEtas.forEach(r => {
@@ -1757,6 +1774,12 @@
 					lastGoodBusTime
 						? lastGoodBusTime.toISOString()
 						: ''
+				);
+
+				// v30.9.4 - Save cache Area identity
+				localStorage.setItem(
+					BUS_CACHE_SCOPE_KEY,
+					lastGoodBusScope || ''
 				);
 
 			}
