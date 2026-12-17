@@ -171,6 +171,7 @@
 
 					<button
 						type="button"
+						data-area="麗港附近"
 						onclick="onPresetSelectChange('AREA_LAGUNA')"
 						class="px-3 py-2 rounded-lg
 							bg-slate-800 hover:bg-rose-900/50
@@ -184,6 +185,7 @@
 
 					<button
 						type="button"
+						data-area="W2走左"
 						onclick="onPresetSelectChange('AREA_KT_PIER')"
 						class="px-3 py-2 rounded-lg
 							bg-slate-800 hover:bg-rose-900/50
@@ -197,6 +199,7 @@
 
 					<button
 						type="button"
+						data-area="九龍灣返工"
 						onclick="onPresetSelectChange('AREA_OFFICE')"
 						class="px-3 py-2 rounded-lg
 							bg-slate-800 hover:bg-rose-900/50
@@ -3585,6 +3588,46 @@
 
 		<!-- } -->
 
+		// v30.8 Step 2
+		// Highlight currently selected Quick Area
+
+		function updateQuickAreaHighlight() {
+
+			const buttons =
+				document.querySelectorAll(
+					'#quick-area-switch button[data-area]'
+				);
+
+			buttons.forEach(button => {
+
+				const isSelected =
+					!currentStop.global &&
+					button.dataset.area === currentArea;
+
+				button.classList.toggle(
+					'ring-2',
+					isSelected
+				);
+
+				button.classList.toggle(
+					'ring-rose-400',
+					isSelected
+				);
+
+				button.classList.toggle(
+					'border-rose-500',
+					isSelected
+				);
+
+				button.setAttribute(
+					'aria-pressed',
+					String(isSelected)
+				);
+
+			});
+
+		}
+
 		function updateStationHeader() {
 
 			const locationName =
@@ -3596,6 +3639,9 @@
 				document.getElementById(
 					'header-location-code'
 				);
+
+			// v30.8 Step 2
+			updateQuickAreaHighlight();
 
 			//
 			// Global Search Stop
