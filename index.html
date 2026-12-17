@@ -9,8 +9,8 @@
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 	<script>
 		const APP_NAME = '出門前睇睇';
-		const APP_VERSION = 'v30.8.3';
-		const BUILD_DATE = '2026-12-17 16:15';
+		const APP_VERSION = 'v30.9.0';
+		const BUILD_DATE = '2026-12-17 16:57';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -199,6 +199,29 @@
 
 				</div>
 				<!-- End v30.8 Quick Area Switch -->
+
+				<!-- v30.9.0 ETA Status Indicator -->
+				<div
+					id="kmb-eta-status"
+					role="status"
+					aria-live="polite"
+					class="mb-3 px-3 py-2 rounded-lg
+						bg-slate-800/60
+						border border-slate-700
+						flex items-center gap-2
+						text-[11px] text-slate-300">
+
+					<span
+						id="kmb-status-dot"
+						class="w-2 h-2 rounded-full bg-slate-400 flex-shrink-0">
+					</span>
+
+					<span id="kmb-status-text">
+						等待更新...
+					</span>
+
+				</div>
+				<!-- End v30.9.0 ETA Status Indicator -->
 
 
 				<!-- Bus ETA Route Table / List -->
