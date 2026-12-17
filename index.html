@@ -1851,25 +1851,64 @@
 
 		}
 
-		function useLastGoodBusEtas() {
+		// ======================================================
+		// v30.9.4 Step 4C
+		// Validate ETA cache before allowing reuse
+		// ======================================================
+
+		function isBusCacheValidForCurrentSelection() {
+
+			// Check cache data exists
+			if (
+				!Array.isArray(lastGoodBusEtas) ||
+				lastGoodBusEtas.length === 0
+			) {
+				return false;
+			}
+
+			// Check cache identity exists
+			if (!lastGoodBusScope) {
+				return false;
+			}
+
+			// Check cache belongs to current Area or stop
+			if (
+				lastGoodBusScope !== getCurrentBusScope()
+			) {
+				return false;
+			}
+
+			// Check saved timestamp
+			if (!(lastGoodBusTime instanceof Date)) {
+				return false;
+			}
 
 			const cacheAgeMinutes =
-				lastGoodBusTime
-					? (
-						Date.now() -
-						lastGoodBusTime.getTime()
-					) / 60000
-					: 9999;
+				(
+					Date.now() -
+					lastGoodBusTime.getTime()
+				) / 60000;
 
+			// Reject invalid, future or expired timestamps
 			if (
-				!lastGoodBusEtas ||
-				lastGoodBusEtas.length === 0 ||
-				cacheAgeMinutes >
-				BUS_CACHE_MAX_MINUTES
+				!Number.isFinite(cacheAgeMinutes) ||
+				cacheAgeMinutes < 0 ||
+				cacheAgeMinutes > BUS_CACHE_MAX_MINUTES
 			) {
-
 				return false;
+			}
 
+			return true;
+		}
+
+
+		function useLastGoodBusEtas() {
+
+			// v30.9.4 Step 4C
+			// Reject cache belonging to another Area or stop
+
+			if (!isBusCacheValidForCurrentSelection()) {
+				return false;
 			}
 
 			cachedBusEtas =
@@ -2097,14 +2136,11 @@
 
 				if (kmbRefreshSeconds <= 0) {
 					kmbRefreshSeconds = 60;
-					//
-					// v30.3
-					// Restore cached ETA immediately
-					//
-					if (
-						lastGoodBusEtas &&
-						lastGoodBusEtas.length > 0
-					) {
+					
+					// v30.9.4 Step 4C
+					// Restore cache only when Area and age are valid
+
+					if (isBusCacheValidForCurrentSelection()) {
 
 						cachedBusEtas =
 							JSON.parse(
