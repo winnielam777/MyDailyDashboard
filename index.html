@@ -10,7 +10,7 @@
 	<script>
 		const APP_NAME = '出門前睇睇';
 		const APP_VERSION = 'v30.8';
-		const BUILD_DATE = '2026-12-17';
+		const BUILD_DATE = '2026-12-18';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -3601,23 +3601,23 @@
 			buttons.forEach(button => {
 
 				const isSelected =
-					!currentStop.global &&
+					!currentStop?.global &&
 					button.dataset.area === currentArea;
 
-				button.classList.toggle(
-					'ring-2',
-					isSelected
-				);
+				if (isSelected) {
 
-				button.classList.toggle(
-					'ring-rose-400',
-					isSelected
-				);
+					button.style.backgroundColor = '#be123c';
+					button.style.borderColor = '#fb7185';
+					button.style.boxShadow =
+						'0 0 0 2px rgba(251,113,133,0.6)';
 
-				button.classList.toggle(
-					'border-rose-500',
-					isSelected
-				);
+				} else {
+
+					button.style.backgroundColor = '';
+					button.style.borderColor = '';
+					button.style.boxShadow = '';
+
+				}
 
 				button.setAttribute(
 					'aria-pressed',
