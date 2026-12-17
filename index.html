@@ -9,8 +9,8 @@
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 	<script>
 		const APP_NAME = '出門前睇睇';
-		const APP_VERSION = 'v30.9.1';
-		const BUILD_DATE = '2026-12-17 17:13';
+		const APP_VERSION = 'v30.9.2';
+		const BUILD_DATE = '2026-12-17 17:20';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -1549,6 +1549,30 @@
 					processKmbEtaData(
 						combinedData
 					);
+
+					// v30.9.2 - Show Live ETA status only when valid ETAs exist
+					const hasValidEtas =
+						cachedBusEtas.some(route =>
+							route.etas &&
+							route.etas.length > 0
+						);
+
+					if (hasValidEtas) {
+
+						const now = new Date();
+
+						const hh =
+							String(now.getHours()).padStart(2, '0');
+
+						const mm =
+							String(now.getMinutes()).padStart(2, '0');
+
+						updateKmbEtaStatus(
+							'live',
+							`更新於 ${hh}:${mm}`
+						);
+
+					}
 
 				} else {
 
