@@ -1808,6 +1808,12 @@
 						BUS_CACHE_TIME_KEY
 					);
 
+				// v30.9.4 Step 4B - Load cache Area identity
+				const cacheScope =
+					localStorage.getItem(
+						BUS_CACHE_SCOPE_KEY
+					);
+
 				if (cacheData) {
 
 					lastGoodBusEtas =
@@ -1825,6 +1831,13 @@
 						);
 
 				}
+
+				// v30.9.4 Step 4B - Restore cache Area identity
+				lastGoodBusScope =
+					cacheScope &&
+						/^(AREA:|GLOBAL:|STOP:)/.test(cacheScope)
+						? cacheScope
+						: null;
 
 			}
 			catch (err) {
