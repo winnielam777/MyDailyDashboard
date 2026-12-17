@@ -9,8 +9,8 @@
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 	<script>
 		const APP_NAME = '出門前睇睇';
-		const APP_VERSION = 'v30.9.0';
-		const BUILD_DATE = '2026-12-17 16:57';
+		const APP_VERSION = 'v30.9.1';
+		const BUILD_DATE = '2026-12-17 17:13';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -1318,6 +1318,73 @@
 					err
 				);
 			}
+		}
+
+		// ======================================================
+		// v30.9.1 - KMB ETA Status Controller
+		// ======================================================
+
+		function updateKmbEtaStatus(status, detail = '') {
+
+			const container =
+				document.getElementById('kmb-eta-status');
+
+			const dot =
+				document.getElementById('kmb-status-dot');
+
+			const text =
+				document.getElementById('kmb-status-text');
+
+			if (!container || !dot || !text) {
+				return;
+			}
+
+			const statusConfig = {
+
+				live: {
+					label: '即時資料',
+					color: '#22c55e'
+				},
+
+				refreshing: {
+					label: '正在更新...',
+					color: '#38bdf8'
+				},
+
+				cached: {
+					label: '使用快取資料',
+					color: '#f59e0b'
+				},
+
+				unavailable: {
+					label: '暫時無法取得資料',
+					color: '#ef4444'
+				},
+
+				waiting: {
+					label: '等待更新...',
+					color: '#94a3b8'
+				}
+
+			};
+
+			const config =
+				statusConfig[status] ||
+				statusConfig.waiting;
+
+			// Update status indicator colour
+			dot.style.backgroundColor =
+				config.color;
+
+			// Update status text
+			text.textContent =
+				detail
+					? `${config.label} · ${detail}`
+					: config.label;
+
+			// Keep track of current status
+			container.dataset.status = status;
+
 		}
 
 		// --- 4. KMB BUS ETAS WITH DYNAMIC TARGET TIMESTAMP COUNTDOWN ---
