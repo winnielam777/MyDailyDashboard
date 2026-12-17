@@ -9,8 +9,8 @@
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 	<script>
 		const APP_NAME = '出門前睇睇';
-		const APP_VERSION = 'v30.9.2';
-		const BUILD_DATE = '2026-12-17 17:20';
+		const APP_VERSION = 'v30.9.3';
+		const BUILD_DATE = '2026-12-17 17:30';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -1390,6 +1390,9 @@
 		// --- 4. KMB BUS ETAS WITH DYNAMIC TARGET TIMESTAMP COUNTDOWN ---
 		async function fetchKmbEta(isManual = false) {
 			const syncIcon = document.getElementById('icon-kmb-sync');
+
+			// v30.9.3 - Indicate an ETA refresh is in progress
+			updateKmbEtaStatus('refreshing');
 
 			cachedBusEtas = [];
 
