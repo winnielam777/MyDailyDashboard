@@ -149,7 +149,7 @@
 							<i class="fa-solid fa-magnifying-glass text-[11px]"></i>
 
 							<span>
-								搜尋全港九巴站點 (Beta)
+								搜尋全港九巴站點 (Prod)
 							</span>
 						</button>
 						<button onclick="fetchKmbEta(true)"
@@ -543,7 +543,7 @@
 
 				<h3 class="text-base font-bold text-sky-300">
 
-					🔍 搜尋全港九巴站點 (Beta)
+					🔍 搜尋全港九巴站點 (Prod)
 
 				</h3>
 
@@ -3446,12 +3446,25 @@
 
 				if (standKeys.length > 0) {
 
-					currentDisplay.innerHTML =
+					currentDisplay.innerText =
 						`${currentArea} (${standKeys.length}站)`;
+
+				} else if (currentStop.global) {
+
+					const isFavorite = favoriteStops.some(
+						stop => stop.hash === currentStop.hash
+					);
+
+					const prefix = isFavorite
+						? '⭐ 我的收藏站'
+						: '🔍 全港搜尋站點';
+
+					currentDisplay.innerText =
+						`${prefix}：${currentStop.name}`;
 
 				} else {
 
-					currentDisplay.innerHTML =
+					currentDisplay.innerText =
 						currentArea;
 				}
 			}
