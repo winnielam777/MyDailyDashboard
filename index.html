@@ -9,8 +9,8 @@
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 	<script>
 		const APP_NAME = '出門前睇睇';
-		const APP_VERSION = 'v30.9.5';
-		const BUILD_DATE = '2026-12-18 13:13';
+		const APP_VERSION = 'v30.9.6';
+		const BUILD_DATE = '2026-12-18 13:25';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -2200,6 +2200,81 @@
 		// 1-second interval loop recalculating remaining minutes dynamically from target timestamp
 		function startBusCountdownLoop() {
 			setInterval(() => {
+				
+				// ======================================================
+				// v30.9.6 Step 4F.1
+				// Monitor displayed cached ETA information
+				// ======================================================
+
+				const statusElement =
+					document.getElementById('kmb-eta-status');
+
+				// Only check cache expiry when cached ETA is displayed
+				if (
+					statusElement &&
+					statusElement.dataset.status === 'cached'
+				) {
+
+					if (!isBusCacheValidForCurrentSelection()) {
+
+						// Cached data is expired or belongs
+						// to a different Area or stop
+						cachedBusEtas = [];
+
+						updateKmbEtaStatus('unavailable');
+
+						const etaContainer =
+							document.getElementById(
+								'kmb-eta-container'
+							);
+
+						if (etaContainer) {
+							etaContainer.innerHTML = `
+								<div class="p-4 text-center">
+									<div class="text-red-400 font-bold">
+										快取資料已過期
+									</div>
+									<div class="text-slate-400 text-xs mt-2">
+										等待重新取得巴士資料
+									</div>
+								</div>
+							`;
+						}
+
+					} else {
+
+						// Cache remains valid: update its age
+						const ageMinutes = Math.max(
+							0,
+							Math.floor(
+								(
+									Date.now() -
+									lastGoodBusTime.getTime()
+								) / 60000
+							)
+						);
+
+						// Update only when the minute changes
+						const newDetail = `使用快取資料 · ${ageMinutes}分鐘前`;
+
+						const statusText =
+							document.getElementById(
+								'kmb-status-text'
+							);
+
+						if (
+							statusText &&
+							statusText.textContent !== newDetail
+						) {
+							updateKmbEtaStatus(
+								'cached',
+								`${ageMinutes}分鐘前`
+							);
+						}
+
+					}
+				}				
+				
 				if (cachedBusEtas && cachedBusEtas.length > 0) {
 					renderBusEtaList();
 				}
