@@ -9,8 +9,8 @@
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 	<script>
 		const APP_NAME = '出門前睇睇';
-		const APP_VERSION = 'v31.0.5';
-		const BUILD_DATE = '2026-12-18 15:57';
+		const APP_VERSION = 'v31.0.6';
+		const BUILD_DATE = '2026-12-18 16:05';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -353,7 +353,7 @@
 			}
 
 			/* Keep individual timestamps together */
-			#status-bar-timestamps > span {
+			#status-bar-timestamps>span {
 				white-space: nowrap;
 			}
 
@@ -366,8 +366,6 @@
 			}
 
 		}
-
-
 	</style>
 </head>
 
@@ -1473,8 +1471,8 @@
 			const table = document.getElementById('hk-forecast-table');
 			if (!table) return;
 
-			// Display top 5 days compact for iPad landscape height balance
-			const items = forecastList.slice(0, 5);
+			// Display top 9 days compact for iPad landscape height balance
+			const items = forecastList.slice(0, 9);
 
 			table.innerHTML = items.map(item => {
 				const week = item.week;
