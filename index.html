@@ -9,8 +9,8 @@
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 	<script>
 		const APP_NAME = '出門前睇睇';
-		const APP_VERSION = 'v31.0.6';
-		const BUILD_DATE = '2026-12-18 16:05';
+		const APP_VERSION = 'v31.1.0';
+		const BUILD_DATE = '2026-12-18 16:50';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -496,6 +496,21 @@
 
 					</button>
 
+					<!-- ======================================================
+						Add Area - AfterWork Quick Access Button
+						Add future Area buttons below this section
+						====================================================== -->
+
+					<button type="button" data-area="AfterWork" onclick="onPresetSelectChange('AREA_AFTERWORK')" class="px-3 py-2 rounded-lg
+							bg-slate-800 hover:bg-rose-900/50
+							border border-slate-600
+							text-xs font-bold text-white
+							transition-colors">
+						🌆 AfterWork
+					</button>
+
+					<!-- End Add Area - AfterWork -->
+
 				</div>
 				<!-- End v30.8 Quick Area Switch -->
 
@@ -774,6 +789,17 @@
 						<option value="AREA_OFFICE">
 							九龍灣返工 (3站)
 						</option>
+						<!-- ======================================================
+							Add Area - AfterWork
+							Add future Area options below this section
+							====================================================== -->
+
+						<option value="AREA_AFTERWORK">
+							🌆 AfterWork (4站)
+						</option>
+
+						<!-- End Add Area - AfterWork -->
+
 
 					</optgroup>
 
@@ -1123,7 +1149,44 @@
 				name: '成業街休憩公園',
 				enName: 'Shing Yip Street Rest Garden',
 				hash: 'C8FD960431F7210C'
+			},
+
+			// ======================================================
+			// Add Area - AfterWork
+			// New bus stands for AfterWork
+			// ======================================================
+
+			'KT105_N': {
+				area: 'AfterWork',
+				code: 'KT105',
+				direction: 'N',
+				name: '啟隧轉車站－啟成街',
+				enName: 'Kai Tak Tunnel BBI - Kai Shing Street',
+				hash: '416B7606A9A5FEEB'
+			},
+
+			'KT495_R': {
+				area: 'AfterWork',
+				code: 'KT495',
+				direction: 'R',
+				name: '宏天廣場',
+				enName: 'Enterprise Square',
+				hash: '32A2D05A195364DC'
+			},
+
+			'KT596_R': {
+				area: 'AfterWork',
+				code: 'KT596',
+				direction: 'R',
+				name: '啟隧轉車站－宏展街',
+				enName: 'Kai Tak Tunnel BBI - Wang Chin Street',
+				hash: 'F90ED764C7A95649'
 			}
+
+			// ======================================================
+			// End Add Area - AfterWork
+			// Add future bus stands above this line
+			// ======================================================			
 
 
 		};
@@ -1153,6 +1216,23 @@
 				'KT695_N',
 				'KT696_N'
 			],
+
+			// ======================================================
+			// Add Area - AfterWork
+			// To add future Areas, follow this example.
+			// Ensure every stand key exists in BUS_STANDS.
+			// ======================================================
+
+			'AfterWork': [
+				'KT105_N',
+				'KT495_R',
+				'KT100_N',
+				'KT596_R'
+			],
+
+			// ======================================================
+			// End Add Area - AfterWork
+			// ======================================================
 
 			'KA122': [
 				'KA122_N'
@@ -4380,6 +4460,26 @@
 
 				return;
 			}
+
+			// ======================================================
+			// Add Area - AfterWork
+			// Copy this block when adding future Areas
+			// ======================================================
+
+			if (code === 'AREA_AFTERWORK') {
+
+				currentArea = 'AfterWork';
+				currentStop = BUS_STANDS['KT105_N'];
+
+				updateStationHeader();
+				renderAreaSummary();
+				closeStopModal();
+				fetchKmbEta(true);
+
+				return;
+			}
+
+			// End Add Area - AfterWork
 
 			// INDIVIDUAL BUS STOP
 			const standKey = `${code}_N`;
