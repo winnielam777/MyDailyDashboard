@@ -10,7 +10,7 @@
 	<script>
 		const APP_NAME = '出門前睇睇';
 		const APP_VERSION = 'v30.9.4';
-		const BUILD_DATE = '2026-12-18 10:55';
+		const BUILD_DATE = '2026-12-18 09:20';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -939,6 +939,19 @@
 
 		const BUS_CACHE_MAX_MINUTES = 30;
 
+		// ======================================================
+		// v30.9.5 - KMB Request Reliability Controller
+		// ======================================================
+
+		// Identify the latest KMB ETA request
+		let kmbRequestSequence = 0;
+
+		// Reference to the currently active request controller
+		let activeKmbController = null;
+
+		// Maximum duration for a complete ETA refresh
+		const KMB_REQUEST_TIMEOUT_MS = 10000;
+
 		let kmbRefreshSeconds = 60;
 
 		// International City Config (Default: 福岡 Fukuoka)
@@ -1588,7 +1601,7 @@
 							`更新於 ${hh}:${mm}`
 						);
 
-					}  else {
+					} else {
 
 						// v30.9.4 Step 4D
 						updateKmbEtaStatus('unavailable');
@@ -1603,7 +1616,7 @@
 
 						// v30.9.4 Step 4D
 						updateKmbEtaStatus('unavailable');
-						
+
 						const container =
 							document.getElementById(
 								'kmb-eta-container'
@@ -1948,7 +1961,7 @@
 				'cached',
 				`${ageMinutes}分鐘前`
 			);
-			
+
 			return true;
 
 		}
@@ -2186,7 +2199,7 @@
 
 				if (kmbRefreshSeconds <= 0) {
 					kmbRefreshSeconds = 60;
-					
+
 					// v30.9.4 Step 4C
 					// Restore cache only when Area and age are valid
 
