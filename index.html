@@ -10,7 +10,7 @@
 	<script>
 		const APP_NAME = '出門前睇睇';
 		const APP_VERSION = 'v30.9.4';
-		const BUILD_DATE = '2026-12-18 09:20';
+		const BUILD_DATE = '2026-12-18 10:55';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -1588,6 +1588,11 @@
 							`更新於 ${hh}:${mm}`
 						);
 
+					}  else {
+
+						// v30.9.4 Step 4D
+						updateKmbEtaStatus('unavailable');
+
 					}
 
 				} else {
@@ -1596,6 +1601,9 @@
 						!useLastGoodBusEtas()
 					) {
 
+						// v30.9.4 Step 4D
+						updateKmbEtaStatus('unavailable');
+						
 						const container =
 							document.getElementById(
 								'kmb-eta-container'
@@ -1633,6 +1641,9 @@
 				if (
 					!useLastGoodBusEtas()
 				) {
+
+					// v30.9.4 Step 4D
+					updateKmbEtaStatus('unavailable');
 
 					const container =
 						document.getElementById(
@@ -1920,35 +1931,24 @@
 
 			renderBusEtaList();
 
-			const container =
-				document.getElementById(
-					'kmb-eta-container'
-				);
+			// v30.9.4 Step 4D
+			// Display cached ETA status in the separate status bar
 
-			if (
-				container &&
-				lastGoodBusTime
-			) {
+			const ageMinutes = Math.max(
+				0,
+				Math.floor(
+					(
+						Date.now() -
+						lastGoodBusTime.getTime()
+					) / 60000
+				)
+			);
 
-				const ageMinutes =
-					Math.floor(
-						(
-							Date.now() -
-							lastGoodBusTime.getTime()
-						) / 60000
-					);
-
-				container.insertAdjacentHTML(
-					'afterbegin',
-					`
-					<div class="mb-2 p-2 rounded border border-amber-700 bg-amber-950/30 text-[11px] text-amber-300">
-						⚠ 使用快取資料 (${ageMinutes} 分鐘前)
-					</div>
-					`
-				);
-
-			}
-
+			updateKmbEtaStatus(
+				'cached',
+				`${ageMinutes}分鐘前`
+			);
+			
 			return true;
 
 		}
