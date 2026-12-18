@@ -10,7 +10,7 @@
 	<script>
 		const APP_NAME = '出門前睇睇';
 		const APP_VERSION = 'v31.0.3';
-		const BUILD_DATE = '2026-12-18 15:32';
+		const BUILD_DATE = '2026-12-18 15:41';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -244,7 +244,36 @@
 				font-size: 9px;
 			}
 
-		}		
+		}
+
+		/* ======================================================
+		v31.0.3 - HK Weather Description Improvement
+		Allow weather descriptions to use two lines
+		Mobile and Desktop
+		====================================================== */
+
+		/* Weather description column */
+		#hk-forecast-table > div.grid > div:nth-child(2) {
+			min-width: 0;
+			white-space: normal;
+			overflow: hidden;
+			align-items: center;
+		}
+
+		/* Weather description text */
+		#hk-forecast-table > div.grid > div:nth-child(2) span {
+			display: -webkit-box;
+			-webkit-box-orient: vertical;
+			-webkit-line-clamp: 3;
+
+			white-space: normal;
+			overflow: hidden;
+
+			line-height: 1.4;
+			overflow-wrap: anywhere;
+			min-width: 0;
+		}
+
 	</style>
 </head>
 
