@@ -9,8 +9,8 @@
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 	<script>
 		const APP_NAME = '出門前睇睇';
-		const APP_VERSION = 'v31.0.4';
-		const BUILD_DATE = '2026-12-18 15:48';
+		const APP_VERSION = 'v31.0.5';
+		const BUILD_DATE = '2026-12-18 15:57';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -201,26 +201,26 @@
 		@media (max-width: 639px) {
 
 			/* Compact forecast rows */
-			#hk-forecast-table > div.grid {
+			#hk-forecast-table>div.grid {
 				padding-top: 6px;
 				padding-bottom: 6px;
 				column-gap: 0;
 			}
 
 			/* Prevent text from expanding grid columns */
-			#hk-forecast-table > div.grid > div {
+			#hk-forecast-table>div.grid>div {
 				min-width: 0;
 			}
 
 			/* Weather description */
-			#hk-forecast-table > div.grid > div:nth-child(2) {
+			#hk-forecast-table>div.grid>div:nth-child(2) {
 				overflow: hidden;
 				font-size: 10px;
 				gap: 4px;
 			}
 
 			/* Weather description text */
-			#hk-forecast-table > div.grid > div:nth-child(2) span {
+			#hk-forecast-table>div.grid>div:nth-child(2) span {
 				overflow: hidden;
 				text-overflow: ellipsis;
 				white-space: nowrap;
@@ -234,13 +234,13 @@
 			}
 
 			/* Humidity */
-			#hk-forecast-table > div.grid > div:nth-child(5) {
+			#hk-forecast-table>div.grid>div:nth-child(5) {
 				font-size: 9px;
 				letter-spacing: -0.3px;
 			}
 
 			/* Rainfall probability */
-			#hk-forecast-table > div.grid > div:nth-child(6) {
+			#hk-forecast-table>div.grid>div:nth-child(6) {
 				font-size: 9px;
 			}
 
@@ -253,7 +253,7 @@
 		====================================================== */
 
 		/* Weather description column */
-		#hk-forecast-table > div.grid > div:nth-child(2) {
+		#hk-forecast-table>div.grid>div:nth-child(2) {
 			min-width: 0;
 			white-space: normal;
 			overflow: hidden;
@@ -261,7 +261,7 @@
 		}
 
 		/* Weather description text */
-		#hk-forecast-table > div.grid > div:nth-child(2) span {
+		#hk-forecast-table>div.grid>div:nth-child(2) span {
 			display: -webkit-box;
 			-webkit-box-orient: vertical;
 			-webkit-line-clamp: 3;
@@ -287,8 +287,8 @@
 			}
 
 			/* Keep popup panels within the visible screen */
-			#stop-modal > div,
-			#kmb-search-modal > div {
+			#stop-modal>div,
+			#kmb-search-modal>div {
 				width: 100%;
 				max-width: 100%;
 
@@ -319,11 +319,54 @@
 			}
 
 			/* Reduce spacing between settings elements */
-			#stop-modal .space-y-4 > * + * {
+			#stop-modal .space-y-4>*+* {
 				margin-top: 10px;
 			}
 
 		}
+
+		/* ======================================================
+		v31.0.5 - Compact Mobile Footer
+		====================================================== */
+
+		@media (max-width: 639px) {
+
+			/* Reduce footer height */
+			footer {
+				padding: 5px 8px;
+			}
+
+			/* Compact footer container */
+			#status-bar-timestamps {
+				width: 100%;
+				display: flex;
+				flex-wrap: wrap;
+
+				align-items: center;
+				justify-content: center;
+
+				column-gap: 5px;
+				row-gap: 2px;
+
+				font-size: 10px;
+				line-height: 1.3;
+			}
+
+			/* Keep individual timestamps together */
+			#status-bar-timestamps > span {
+				white-space: nowrap;
+			}
+
+			/* Display data source on a separate compact row */
+			#app-info {
+				flex-basis: 100%;
+				text-align: center;
+				font-size: 9px;
+				line-height: 1.2;
+			}
+
+		}
+
 
 	</style>
 </head>
