@@ -9,8 +9,8 @@
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 	<script>
 		const APP_NAME = '出門前睇睇';
-		const APP_VERSION = 'v31.0.2';
-		const BUILD_DATE = '2026-12-18 15:23';
+		const APP_VERSION = 'v31.0.3';
+		const BUILD_DATE = '2026-12-18 15:32';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -168,6 +168,7 @@
 				overflow-wrap: anywhere;
 			}
 		}
+
 		/* ======================================================
 		v31.0.2 - International Weather Mobile Layout
 		Four forecast cards per row on mobile
@@ -180,18 +181,70 @@
 				gap: 4px;
 			}
 
-			#intl-forecast-container > div {
+			#intl-forecast-container>div {
 				min-width: 0;
 				padding: 4px 2px;
 			}
 
 			/* Keep loading messages across full width */
-			#intl-forecast-container > .col-span-5 {
+			#intl-forecast-container>.col-span-5 {
 				grid-column: 1 / -1;
 			}
 
 		}
 
+		/* ======================================================
+		v31.0.3 - Compact HK Weather Mobile Layout
+		Preserve existing forecast table structure
+		====================================================== */
+
+		@media (max-width: 639px) {
+
+			/* Compact forecast rows */
+			#hk-forecast-table > div.grid {
+				padding-top: 6px;
+				padding-bottom: 6px;
+				column-gap: 0;
+			}
+
+			/* Prevent text from expanding grid columns */
+			#hk-forecast-table > div.grid > div {
+				min-width: 0;
+			}
+
+			/* Weather description */
+			#hk-forecast-table > div.grid > div:nth-child(2) {
+				overflow: hidden;
+				font-size: 10px;
+				gap: 4px;
+			}
+
+			/* Weather description text */
+			#hk-forecast-table > div.grid > div:nth-child(2) span {
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+
+			/* Weather icons */
+			#hk-forecast-table img {
+				width: 18px;
+				height: 18px;
+				flex-shrink: 0;
+			}
+
+			/* Humidity */
+			#hk-forecast-table > div.grid > div:nth-child(5) {
+				font-size: 9px;
+				letter-spacing: -0.3px;
+			}
+
+			/* Rainfall probability */
+			#hk-forecast-table > div.grid > div:nth-child(6) {
+				font-size: 9px;
+			}
+
+		}		
 	</style>
 </head>
 
