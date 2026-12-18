@@ -10,7 +10,7 @@
 	<script>
 		const APP_NAME = '出門前睇睇';
 		const APP_VERSION = 'v31.0.2';
-		const BUILD_DATE = '2026-12-18 15:20';
+		const BUILD_DATE = '2026-12-18 15:23';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -170,22 +170,22 @@
 		}
 		/* ======================================================
 		v31.0.2 - International Weather Mobile Layout
-		Two forecast cards per row on mobile
+		Four forecast cards per row on mobile
 		====================================================== */
 
 		@media (max-width: 639px) {
 
 			#intl-forecast-container {
-				grid-template-columns: repeat(2, minmax(0, 1fr));
-				gap: 8px;
+				grid-template-columns: repeat(4, minmax(0, 1fr));
+				gap: 4px;
 			}
 
-			/* Ensure forecast cards fit their columns */
 			#intl-forecast-container > div {
 				min-width: 0;
+				padding: 4px 2px;
 			}
 
-			/* Keep loading messages across the full width */
+			/* Keep loading messages across full width */
 			#intl-forecast-container > .col-span-5 {
 				grid-column: 1 / -1;
 			}
