@@ -10,7 +10,7 @@
 	<script>
 		const APP_NAME = '出門前睇睇';
 		const APP_VERSION = 'v30.9.4';
-		const BUILD_DATE = '2026-12-17 18:08';
+		const BUILD_DATE = '2026-12-18 09:20';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -1951,6 +1951,56 @@
 
 			return true;
 
+		}
+
+		// ======================================================
+		// v30.9.4 Step 4C
+		// Validate ETA cache before allowing reuse
+		// ======================================================
+
+		function isBusCacheValidForCurrentSelection() {
+
+			// Check cache data exists
+			if (
+				!Array.isArray(lastGoodBusEtas) ||
+				lastGoodBusEtas.length === 0
+			) {
+				return false;
+			}
+
+			// Check cache identity exists
+			if (!lastGoodBusScope) {
+				return false;
+			}
+
+			// Check cache belongs to current Area or stop
+			if (
+				lastGoodBusScope !== getCurrentBusScope()
+			) {
+				return false;
+			}
+
+			// Check saved timestamp
+			if (!(lastGoodBusTime instanceof Date)) {
+				return false;
+			}
+
+			const cacheAgeMinutes =
+				(
+					Date.now() -
+					lastGoodBusTime.getTime()
+				) / 60000;
+
+			// Reject invalid, future or expired timestamps
+			if (
+				!Number.isFinite(cacheAgeMinutes) ||
+				cacheAgeMinutes < 0 ||
+				cacheAgeMinutes > BUS_CACHE_MAX_MINUTES
+			) {
+				return false;
+			}
+
+			return true;
 		}
 
 		function generateMockKmbEtas() {
