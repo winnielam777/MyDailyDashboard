@@ -10,7 +10,7 @@
 	<script>
 		const APP_NAME = '出門前睇睇';
 		const APP_VERSION = 'v31.0.0';
-		const BUILD_DATE = '2026-12-18 14:56';
+		const BUILD_DATE = '2026-12-18 14:59';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -4053,19 +4053,19 @@
 				currentArea === '麗港附近'
 			) {
 				badge.innerText =
-					'HOME AREA';
+					'HOME';
 			}
 			else if (
 				currentArea === '九龍灣返工'
 			) {
 				badge.innerText =
-					'OFFICE AREA';
+					'To_OFFICE';
 			}
 			else if (
 				currentArea === 'W2走左'
 			) {
 				badge.innerText =
-					'KT PIER AREA';
+					'KT PIER';
 			}
 			else {
 				badge.innerText =
@@ -4139,7 +4139,7 @@
 				return;
 			}
 
-			// KT PIER AREA
+			// KT PIER
 			if (code === 'AREA_KT_PIER') {
 
 				currentArea = 'W2走左';
