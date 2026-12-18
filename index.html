@@ -10,7 +10,7 @@
 	<script>
 		const APP_NAME = '出門前睇睇';
 		const APP_VERSION = 'v31.0.0';
-		const BUILD_DATE = '2026-12-18 14:45';
+		const BUILD_DATE = '2026-12-18 14:54';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -65,67 +65,82 @@
 
 		.bus-row:last-child {
 			border-bottom: none;
+		}	
+	</style>
+	/* ======================================================
+	v31.0.0 - Compact Single-Row Mobile Header
+	Preserve original three-column arrangement
+	====================================================== */
+
+	@media (max-width: 639px) {
+
+		/* Reduce overall header height */
+		header {
+			padding: 6px 8px;
 		}
 
-		/* ======================================================
-		v31.0.0 - Compact Mobile Header
-		Applies only below 640px
-		====================================================== */
+		/* Preserve original grid arrangement */
+		#dashboard-header-grid {
+			column-gap: 3px;
+			row-gap: 2px;
+			align-items: center;
+		}
 
-		@media (max-width: 639px) {
+		#dashboard-header-grid > div {
+			min-width: 0;
+		}
 
-			#dashboard-header-grid {
-				grid-template-columns: minmax(0, 1fr) auto;
-				grid-template-areas:
-					"clock weather"
-					"location location";
-				column-gap: 8px;
-				row-gap: 5px;
-			}
+		/* Hong Kong clock HH:MM */
+		#hk-clock-display {
+			font-size: 21px;
+			line-height: 1;
+			letter-spacing: -0.5px;
+		}
 
-			/* Hong Kong clock */
-			#dashboard-header-grid > div:nth-child(1) {
-				grid-area: clock;
-				min-width: 0;
-				justify-content: flex-start;
-			}
+		/* Seconds - deliberately much smaller */
+		#hk-clock-sec {
+			font-size: 10px;
+			line-height: 1;
+			margin-left: 2px;
+			margin-bottom: 0;
+		}
 
-			/* Date and selected Area */
-			#dashboard-header-grid > div:nth-child(2) {
-				grid-area: location;
-				min-width: 0;
-				text-align: center;
-			}
+		/* Date */
+		#hk-date-display {
+			font-size: 9px;
+			line-height: 1.2;
+			white-space: nowrap;
+		}
 
-			/* Temperature and weather */
-			#dashboard-header-grid > div:nth-child(3) {
-				grid-area: weather;
-				justify-content: flex-end;
-			}
+		/* Selected Area */
+		#header-location-name {
+			font-size: 9px;
+			min-width: 0;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
 
-			/* Slightly reduce clock size on mobile */
-			#hk-clock-display {
-				font-size: 26px;
-				line-height: 1.1;
-			}
+		/* Temperature */
+		#hk-temp-val {
+			font-size: 20px;
+			line-height: 1;
+		}
 
-			#hk-clock-sec {
-				font-size: 15px;
-			}
+		/* Humidity */
+		#hk-humidity-val {
+			font-size: 9px;
+		}
 
-			/* Compact mobile date */
-			#hk-date-display {
-				font-size: 11px;
-				line-height: 1.4;
-			}
+		/* Weather icon */
+		#hk-weather-icon-container {
+			width: 30px;
+			height: 30px;
+			font-size: 20px;
+		}
 
-			/* Compact Area name */
-			#header-location-name {
-				font-size: 11px;
-			}
+	}
 
-		}		
-	</style>
 </head>
 
 <body
