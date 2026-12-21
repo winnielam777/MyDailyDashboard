@@ -10,7 +10,7 @@
 	<script>
 		const APP_NAME = '出門前睇睇';
 		const APP_VERSION = 'v31.2.0';
-		const BUILD_DATE = '2026-12-21 17:38';
+		const BUILD_DATE = '2026-12-21 17:57';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -4601,12 +4601,14 @@
 				currentArea = code;
 				currentStop = BUS_STANDS[standKey];
 
+				// v31.2.0 Step 2 - Record manually selected stop
+				addRecentBusStop(currentStop);
+
 				updateStationHeader();
 				renderAreaSummary();
 
 				// v30.7 - Auto close settings
 				closeStopModal();
-
 				fetchKmbEta(true);
 			}
 
@@ -4657,8 +4659,10 @@
 
 				currentArea = val;
 
-				currentStop =
-					BUS_STANDS[standKey];
+				currentStop = BUS_STANDS[standKey];
+
+				// v31.2.0 Step 2 - Record manually entered stop
+				addRecentBusStop(currentStop);
 
 				updateStationHeader();
 
