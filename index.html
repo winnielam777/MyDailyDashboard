@@ -9,8 +9,8 @@
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 	<script>
 		const APP_NAME = '出門前睇睇';
-		const APP_VERSION = 'v31.1.0';
-		const BUILD_DATE = '2026-12-21 16:53';
+		const APP_VERSION = 'v31.2.0';
+		const BUILD_DATE = '2026-12-21 17:38';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -1273,6 +1273,20 @@
 		let currentArea = '麗港附近';
 		let searchResults = [];
 		let favoriteStops = [];
+
+		// ======================================================
+		// v31.2.0 - Recent Bus Stops
+		// ======================================================
+
+		// Storage key for recently selected bus stops
+		const RECENT_STOPS_STORAGE_KEY = 'recentBusStops';
+
+		// Maximum number of recent stops
+		const MAX_RECENT_STOPS = 5;
+
+		// Recent stop list
+		let recentBusStops = [];
+
 		let favoriteSearchKeyword = '';
 		let stopRouteCountCache = {};
 		let stopRoutePreviewCache = {};
@@ -3952,6 +3966,96 @@
 			renderFavorites();
 		}
 
+		// ======================================================
+		// v31.2.0 - Recent Bus Stops Storage Functions
+		// ======================================================
+
+		// Load recent stops from localStorage
+		function loadRecentBusStops() {
+
+			try {
+
+				const saved =
+					localStorage.getItem(
+						RECENT_STOPS_STORAGE_KEY
+					);
+
+				const parsed = saved
+					? JSON.parse(saved)
+					: [];
+
+				recentBusStops = Array.isArray(parsed)
+					? parsed.filter(stop =>
+						stop &&
+						typeof stop.hash === 'string' &&
+						typeof stop.name === 'string'
+					).slice(0, MAX_RECENT_STOPS)
+					: [];
+
+			} catch (err) {
+
+				console.warn(
+					'Load recent bus stops failed',
+					err
+				);
+
+				recentBusStops = [];
+			}
+		}
+
+
+		// Save recent stops to localStorage
+		function saveRecentBusStops() {
+
+			try {
+
+				localStorage.setItem(
+					RECENT_STOPS_STORAGE_KEY,
+					JSON.stringify(recentBusStops)
+				);
+
+			} catch (err) {
+
+				console.warn(
+					'Save recent bus stops failed',
+					err
+				);
+			}
+		}
+
+		// Add a manually selected stop to Recent Stops
+		function addRecentBusStop(stop) {
+
+			if (
+				!stop ||
+				!stop.hash ||
+				!stop.name
+			) {
+				return;
+			}
+
+			// Remove previous occurrence of the same stop
+			recentBusStops = recentBusStops.filter(
+				item => item.hash !== stop.hash
+			);
+
+			// Add newest stop to the beginning
+			recentBusStops.unshift({
+				hash: stop.hash,
+				name: stop.name,
+				code: stop.code || ''
+			});
+
+			// Keep only the latest five
+			recentBusStops =
+				recentBusStops.slice(
+					0,
+					MAX_RECENT_STOPS
+				);
+
+			saveRecentBusStops();
+		}
+
 		function renderFavorites() {
 
 			const panel =
@@ -4605,6 +4709,9 @@
 			loadFavorites();
 
 			renderFavorites();
+
+			// v31.2.0 - Load recent bus stops
+			loadRecentBusStops();
 
 			loadBusCache();
 
