@@ -10,7 +10,7 @@
 	<script>
 		const APP_NAME = '出門前睇睇';
 		const APP_VERSION = 'v31.1.0';
-		const BUILD_DATE = '2026-12-18 16:56';
+		const BUILD_DATE = '2026-12-21 16:53';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -506,7 +506,7 @@
 							border border-slate-600
 							text-xs font-bold text-white
 							transition-colors">
-						🌆 AfterWork
+						🌆 放工
 					</button>
 
 					<!-- End Add Area - AfterWork -->
@@ -795,7 +795,7 @@
 							====================================================== -->
 
 						<option value="AREA_AFTERWORK">
-							🌆 AfterWork (4站)
+							🌆 放工 (4站)
 						</option>
 
 						<!-- End Add Area - AfterWork -->
@@ -4352,7 +4352,9 @@
 			// Area Mode
 			//
 			locationName.innerText =
-				`香港 ‧ ${currentArea}`;
+				currentArea === 'AfterWork'
+					? '香港 ‧ 放工'
+					: `香港 ‧ ${currentArea}`;
 
 			if (
 				currentArea === '麗港附近'
@@ -4371,6 +4373,12 @@
 			) {
 				badge.innerText =
 					'KT PIER';
+			}
+			// Add Area - AfterWork Header Badge
+			else if (
+				currentArea === 'AfterWork'
+			) {
+				badge.innerText = '放工';
 			}
 			else {
 				badge.innerText =
