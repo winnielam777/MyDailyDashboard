@@ -9,8 +9,8 @@
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 	<script>
 		const APP_NAME = '出門前睇睇';
-		const APP_VERSION = 'v31.3.1';
-		const BUILD_DATE = '2026-12-22 17:40';
+		const APP_VERSION = 'v31.3.2';
+		const BUILD_DATE = '2026-12-22 17:50';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -2545,7 +2545,32 @@
 				return;
 			}
 
-			container.innerHTML = cachedBusEtas.map(item => {
+			// ======================================================
+			// v31.3.0 Step 3 - Favourite Route Priority
+			// Sort display only; preserve original ETA data
+			// ======================================================
+
+			// Create a copy so cachedBusEtas is not modified
+			const displayBusEtas = [...cachedBusEtas];
+
+			// Favourite routes first, preserving original order
+			displayBusEtas.sort((a, b) => {
+
+				const aRoute = normaliseFavouriteRoute(a.route);
+				const bRoute = normaliseFavouriteRoute(b.route);
+
+				const aFavourite = favouriteRoutes.includes(aRoute);
+				const bFavourite = favouriteRoutes.includes(bRoute);
+
+				if (aFavourite === bFavourite) {
+					return 0;
+				}
+
+				return aFavourite ? -1 : 1;
+			});
+
+			// Render the sorted display
+			container.innerHTML = displayBusEtas.map(item => {
 
 				// ======================================================
 				// v31.3.0 Step 2A - Favourite Route Star
