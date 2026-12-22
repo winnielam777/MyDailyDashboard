@@ -9,8 +9,8 @@
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 	<script>
 		const APP_NAME = '出門前睇睇';
-		const APP_VERSION = 'v31.2.4';
-		const BUILD_DATE = '2026-12-22 15:31';
+		const APP_VERSION = 'v31.2.5';
+		const BUILD_DATE = '2026-12-22 16:05';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -4138,10 +4138,37 @@
 					details.textContent =
 						`${stop.code || 'KMB'} · ${stop.name}`;
 
+					// ======================================================
+					// v31.2.0 Step 3C.2 - Recent Stop Load Button
+					// ======================================================
+
+					// Create Load button
+					const loadButton = document.createElement('button');
+
+					loadButton.type = 'button';
+
+					loadButton.className =
+						'px-3 py-1.5 rounded-lg ' +
+						'bg-sky-700 hover:bg-sky-600 ' +
+						'text-white text-xs font-bold ' +
+						'shrink-0 transition-colors';
+
+					loadButton.textContent = '載入';
+
+					// Load selected recent stop
+					loadButton.addEventListener('click', () => {
+						loadRecentBusStop(stop.hash);
+					});
+
+					// Add row elements
 					row.appendChild(number);
 					row.appendChild(details);
+					row.appendChild(loadButton);
 
 					container.appendChild(row);
+
+					// End Step 3C.2
+
 				}
 			);
 		}
