@@ -9,8 +9,8 @@
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 	<script>
 		const APP_NAME = '出門前睇睇';
-		const APP_VERSION = 'v31.2.3';
-		const BUILD_DATE = '2026-12-22 09:45';
+		const APP_VERSION = 'v31.2.4';
+		const BUILD_DATE = '2026-12-22 10:06';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -3409,6 +3409,8 @@
 
 			renderAreaSummary();
 
+			// v31.2.0 - Update Recent Stops display
+			renderRecentBusStops();
 		}
 
 		function closeStopModal() {
@@ -4077,6 +4079,75 @@
 
 			saveRecentBusStops();
 		}
+
+		// ======================================================
+		// v31.2.0 Step 3B - Render Recent Bus Stops
+		// Add future Recent Stops display changes here
+		// ======================================================
+
+		function renderRecentBusStops() {
+
+			const container =
+				document.getElementById('recent-stops-list');
+
+			if (!container) {
+				return;
+			}
+
+			// Remove previous content safely
+			container.replaceChildren();
+
+			// No recent stops
+			if (!recentBusStops || recentBusStops.length === 0) {
+
+				const emptyMessage = document.createElement('div');
+
+				emptyMessage.className =
+					'text-xs text-slate-500';
+
+				emptyMessage.textContent =
+					'暫無最近使用站點';
+
+				container.appendChild(emptyMessage);
+
+				return;
+			}
+
+			// Display up to five recent stops
+			recentBusStops.slice(0, MAX_RECENT_STOPS).forEach(
+				(stop, index) => {
+
+					const row = document.createElement('div');
+
+					row.className =
+						'flex items-center gap-2 px-2 py-1.5 ' +
+						'rounded bg-slate-800/60 border border-slate-700';
+
+					const number = document.createElement('span');
+
+					number.className =
+						'text-cyan-400 font-bold shrink-0';
+
+					number.textContent = `${index + 1}.`;
+
+					const details = document.createElement('span');
+
+					details.className =
+						'text-slate-200 min-w-0 break-words';
+
+					details.textContent =
+						`${stop.code || 'KMB'} · ${stop.name}`;
+
+					row.appendChild(number);
+					row.appendChild(details);
+
+					container.appendChild(row);
+				}
+			);
+		}
+
+		// End v31.2.0 Step 3B
+
 
 		function renderFavorites() {
 
