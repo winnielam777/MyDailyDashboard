@@ -10,7 +10,7 @@
 	<script>
 		const APP_NAME = '出門前睇睇';
 		const APP_VERSION = 'v31.2.4';
-		const BUILD_DATE = '2026-12-22 10:06';
+		const BUILD_DATE = '2026-12-22 15:31';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -4148,6 +4148,61 @@
 
 		// End v31.2.0 Step 3B
 
+		// ======================================================
+		// v31.2.0 Step 3C.1 - Load Recent Bus Stop
+		// Add future Recent Stops loading changes here
+		// ======================================================
+
+		function loadRecentBusStop(hash) {
+
+			// Find the selected stop in Recent Stops
+			const recentStop = recentBusStops.find(
+				stop => stop.hash === hash
+			);
+
+			if (!recentStop) {
+				console.warn(
+					'Recent stop not found:',
+					hash
+				);
+				return;
+			}
+
+			// Find the corresponding registered bus stand
+			const standKey = Object.keys(BUS_STANDS).find(
+				key => BUS_STANDS[key].hash === hash
+			);
+
+			if (!standKey) {
+				console.warn(
+					'Recent stop no longer registered:',
+					hash
+				);
+				return;
+			}
+
+			const stand = BUS_STANDS[standKey];
+
+			// Switch to individual-stop mode
+			currentArea = stand.code;
+			currentStop = stand;
+
+			// Move selected stop to the top of Recent Stops
+			addRecentBusStop(stand);
+
+			// Update dashboard display
+			updateStationHeader();
+			renderAreaSummary();
+			renderRecentBusStops();
+
+			// Close Settings popup
+			closeStopModal();
+
+			// Refresh ETA using existing reliability protection
+			fetchKmbEta(true);
+		}
+
+		// End v31.2.0 Step 3C.1		
 
 		function renderFavorites() {
 
