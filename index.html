@@ -9,8 +9,8 @@
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 	<script>
 		const APP_NAME = '出門前睇睇';
-		const APP_VERSION = 'v31.2.5';
-		const BUILD_DATE = '2026-12-22 16:05';
+		const APP_VERSION = 'v31.3.1';
+		const BUILD_DATE = '2026-12-22 17:12';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -1305,6 +1305,21 @@
 
 		// Maximum number of recent stops
 		const MAX_RECENT_STOPS = 5;
+
+		// ======================================================
+		// v31.3.0 - Favourite Route Priority
+		// Global favourite routes shared across all Areas
+		// ======================================================
+
+		// Storage key
+		const FAVOURITE_ROUTES_STORAGE_KEY =
+			'favouriteBusRoutes';
+
+		// Favourite route numbers
+		let favouriteRoutes = [];
+
+		// End Favourite Routes variables
+
 
 		// Recent stop list
 		let recentBusStops = [];
@@ -4231,6 +4246,134 @@
 
 		// End v31.2.0 Step 3C.1		
 
+
+		// ======================================================
+		// v31.3.0 Step 1 - Favourite Routes Storage
+		// Add future Favourite Route functions here
+		// ======================================================
+
+		// Normalise route number
+		function normaliseFavouriteRoute(route) {
+
+			return String(route || '')
+				.trim()
+				.toUpperCase();
+		}
+
+
+		// Load favourite routes from localStorage
+		function loadFavouriteRoutes() {
+
+			try {
+
+				const saved = localStorage.getItem(
+					FAVOURITE_ROUTES_STORAGE_KEY
+				);
+
+				const parsed = saved
+					? JSON.parse(saved)
+					: [];
+
+				if (!Array.isArray(parsed)) {
+					favouriteRoutes = [];
+					return;
+				}
+
+				// Keep valid, unique route numbers
+				favouriteRoutes = [
+					...new Set(
+						parsed
+							.filter(route =>
+								typeof route === 'string'
+							)
+							.map(normaliseFavouriteRoute)
+							.filter(route =>
+								/^[A-Z0-9]{1,8}$/.test(route)
+							)
+					)
+				];
+
+			} catch (err) {
+
+				console.warn(
+					'Load favourite routes failed',
+					err
+				);
+
+				favouriteRoutes = [];
+			}
+		}
+
+
+		// Save favourite routes to localStorage
+		function saveFavouriteRoutes() {
+
+			try {
+
+				localStorage.setItem(
+					FAVOURITE_ROUTES_STORAGE_KEY,
+					JSON.stringify(favouriteRoutes)
+				);
+
+			} catch (err) {
+
+				console.warn(
+					'Save favourite routes failed',
+					err
+				);
+			}
+		}
+
+
+		// Add or remove a favourite route
+		function toggleFavouriteRoute(route) {
+
+			const routeNumber =
+				normaliseFavouriteRoute(route);
+
+			// Reject invalid route numbers
+			if (!/^[A-Z0-9]{1,8}$/.test(routeNumber)) {
+
+				console.warn(
+					'Invalid favourite route:',
+					route
+				);
+
+				return false;
+			}
+
+			const index =
+				favouriteRoutes.indexOf(routeNumber);
+
+			if (index >= 0) {
+
+				// Remove existing favourite
+				favouriteRoutes.splice(index, 1);
+
+				console.log(
+					'Favourite route removed:',
+					routeNumber
+				);
+
+			} else {
+
+				// Add new favourite
+				favouriteRoutes.push(routeNumber);
+
+				console.log(
+					'Favourite route added:',
+					routeNumber
+				);
+			}
+
+			saveFavouriteRoutes();
+
+			return favouriteRoutes.includes(routeNumber);
+		}
+
+		// End v31.3.0 Step 1		
+
+
 		function renderFavorites() {
 
 			const panel =
@@ -4886,11 +5029,13 @@
 				`資料: 香港天文台 / 九巴 · ${APP_VERSION} · Build ${BUILD_DATE}`;
 
 			loadFavorites();
-
 			renderFavorites();
 
 			// v31.2.0 - Load recent bus stops
 			loadRecentBusStops();
+
+			// v31.3.0 - Load global favourite routes
+			loadFavouriteRoutes();
 
 			loadBusCache();
 
