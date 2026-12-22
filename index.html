@@ -10,7 +10,7 @@
 	<script>
 		const APP_NAME = '出門前睇睇';
 		const APP_VERSION = 'v31.3.1';
-		const BUILD_DATE = '2026-12-22 17:12';
+		const BUILD_DATE = '2026-12-22 17:40';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -2546,6 +2546,28 @@
 			}
 
 			container.innerHTML = cachedBusEtas.map(item => {
+
+				// ======================================================
+				// v31.3.0 Step 2A - Favourite Route Star
+				// ======================================================
+
+				// Normalise and validate route number
+				const routeNumber =
+					normaliseFavouriteRoute(item.route);
+
+				const canFavourite =
+					/^[A-Z0-9]{1,8}$/.test(routeNumber);
+
+				// Check whether this route is a favourite
+				const isFavourite =
+					favouriteRoutes.includes(routeNumber);
+
+				// Choose star appearance
+				const favouriteStar =
+					isFavourite ? '⭐' : '☆';
+
+
+
 				// Calculate remaining time for upcoming 3 buses
 				const validEtas = item.etas
 					.map(eta => {
@@ -2603,12 +2625,33 @@
 					);
 				return `
                     <div class="bus-row py-2.5 px-1 flex items-center justify-between gap-3 hover:bg-slate-800/30 transition-colors">
-                        <!-- Left: Route Number and Destination -->
-                        <div class="flex items-center space-x-2.5">
-                            <span class="text-lg sm:text-xl font-black font-mono text-white tracking-wide w-12 sm:w-14">
-                                ${item.route}
-                            </span>
-                            <div>
+						<!-- Left: Route Number and Destination -->
+						<div class="flex items-center space-x-2.5">
+
+							<!-- ==================================================
+								v31.3.0 Step 2A - Favourite Route Button
+								================================================== -->
+
+							${canFavourite ? `
+								<button
+									type="button"
+									onclick="toggleFavouriteRoute('${routeNumber}'); renderBusEtaList();"
+									class="text-base shrink-0 w-6 h-8
+										flex items-center justify-center
+										hover:scale-110 transition-transform"
+									title="${isFavourite ? '取消收藏' : '加入收藏'}"
+									aria-label="${isFavourite ? '取消收藏' : '收藏'} ${routeNumber}"
+									aria-pressed="${isFavourite}">
+									${favouriteStar}
+								</button>
+							` : ''}
+
+							<!-- Route Number -->
+							<span class="text-lg sm:text-xl font-black font-mono text-white tracking-wide w-12 sm:w-14">
+								${item.route}
+							</span>
+
+							<div>
                                 <div class="text-xs font-bold text-slate-200">
                                     往 <span class="text-slate-100">${item.dest}</span>
                                 </div>
