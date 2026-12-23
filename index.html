@@ -9,8 +9,8 @@
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 	<script>
 		const APP_NAME = '出門前睇睇';
-		const APP_VERSION = 'v31.3.3';
-		const BUILD_DATE = '2026-12-23 15:23';
+		const APP_VERSION = 'v31.4.1';
+		const BUILD_DATE = '2026-12-23 16:07';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -759,8 +759,9 @@
 
 	<!-- BUS STOP SETTINGS MODAL -->
 	<div id="stop-modal"
-		class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-		<div class="glass-panel max-w-lg w-full rounded-2xl p-5 border border-slate-700 shadow-2xl space-y-4">
+		class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+		<div
+			class="glass-panel max-w-lg w-full rounded-2xl p-4 sm:p-5 border border-slate-700 shadow-2xl space-y-4 max-h-[90dvh] overflow-y-auto">
 
 			<div class="flex items-center justify-between pb-3 border-b border-slate-700">
 				<h3 class="text-base font-bold text-white flex items-center gap-2">
@@ -889,8 +890,37 @@
 					</div>
 
 				</div>
-
 				<!-- End v31.2.3 Recent Bus Stops UI -->
+
+				<!-- ======================================================
+					v31.4.0 Step 1A - Favourite Routes Management
+					====================================================== -->
+
+				<div id="favourite-routes-section" class="mt-3 p-3 rounded-lg bg-slate-900 border border-slate-700">
+
+					<!-- Section Header -->
+					<div class="flex items-center justify-between mb-2">
+
+						<div class="text-xs font-bold text-amber-300">
+							⭐ 我的常用路線
+						</div>
+
+						<span id="favourite-routes-count" class="text-[10px] text-slate-400">
+							0 條
+						</span>
+
+					</div>
+
+					<!-- Favourite Routes List -->
+					<div id="favourite-routes-list" class="text-[11px] text-slate-300 space-y-1">
+
+						常用路線將顯示於此
+
+					</div>
+
+				</div>
+
+				<!-- End v31.4.0 Favourite Routes Management -->
 
 			</div>
 
@@ -921,9 +951,10 @@
 	<!-- KMB SEARCH MODAL -->
 
 	<div id="kmb-search-modal"
-		class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+		class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
 
-		<div class="glass-panel max-w-2xl w-full rounded-2xl p-5 border border-slate-700 shadow-2xl">
+		<div
+			class="glass-panel max-w-2xl w-full rounded-2xl p-4 sm:p-5 border border-slate-700 shadow-2xl max-h-[90dvh] overflow-y-auto">
 
 			<div class="flex items-center justify-between mb-4">
 
