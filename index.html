@@ -9,8 +9,8 @@
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 	<script>
 		const APP_NAME = '出門前睇睇';
-		const APP_VERSION = 'v31.3.2';
-		const BUILD_DATE = '2026-12-22 17:50';
+		const APP_VERSION = 'v31.3.3';
+		const BUILD_DATE = '2026-12-23 15:23';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -590,15 +590,15 @@
 			<!-- Header & Switcher Row -->
 			<div class="flex items-center justify-between pb-2 mb-3 border-b border-slate-700/60">
 				<div class="flex items-center space-x-2">
-					<i class="fa-solid fa-globe text-amber-400 text-sm"></i>
-					<h2 class="text-xs font-bold text-amber-300 tracking-wide">外國城市時間與五天天氣預報 (International Reference)
+					<i class="fa-solid fa-globe text-white text-sm"></i>
+					<h2 class="text-xs font-bold text-white tracking-wide">外國城市時間與五天天氣預報 (International Reference)
 					</h2>
 				</div>
 
 				<!-- City Switcher Dropdown (add city step 2)-->
 				<div>
 					<select id="intl-city-select" onchange="changeIntlCity(this.value)"
-						class="bg-slate-800 border border-slate-700 text-amber-300 text-xs font-semibold rounded px-2 py-1 focus:ring-1 focus:ring-amber-400 focus:outline-none">
+						class="bg-slate-800 border border-slate-700 text-white text-xs font-semibold rounded px-2 py-1 focus:ring-1 focus:ring-amber-400 focus:outline-none">
 						<option value="custom" selected>🌏 Current Trip</option>
 						<option value="osaka">大阪 Osaka</option>
 						<option value="fukuoka">福岡 Fukuoka</option>
@@ -725,7 +725,7 @@
 
 			<!-- International City 5-Day Forecast Grid -->
 			<div class="mt-3">
-				<div id="intl-forecast-container" class="grid grid-cols-5 gap-2">
+				<div id="intl-forecast-container" class="grid grid-cols-4 xl:grid-cols-8 gap-2">
 					<!-- Dynamic 5-day forecast cards injected here -->
 					<div class="col-span-5 text-center text-slate-400 text-xs py-2">
 						<i class="fa-solid fa-circle-notch animate-spin text-amber-400 mr-1"></i>
@@ -1388,44 +1388,33 @@
 		let currentIntlCityKey = 'custom';
 
 		// const CURRENT_TRIP_CITY = {
-
-		// 	name: '名古屋',
-
-		// 	enName: 'Nagoya',
-
-		// 	timezone: 'Asia/Tokyo',
-
-		// 	tag: 'JST UTC+9',
-
-		// 	diffText: '較香港快 1 小時',
-
-		// 	lat: 35.1815,
-
-		// 	lng: 136.9066
-
+		// Change custom trip city
+		// Change ONLY this block
+		// before each trip
+		//
+		// name: '台中',
+		// enName: 'Taichung',
+		// timezone: 'Asia/Taipei',
+		// tag: 'CST UTC+8',
+		// diffText: '與香港相同時區',
+		// lat: 24.1477,
+		// lng: 120.6736
 		// };
 
+		// ======================================================
+		// Custom Trip City - Shunde
+		// ======================================================
 
 		const CURRENT_TRIP_CITY = {
-			//
-			// Change ONLY this block
-			// before each trip
-			//
-			name: '台中',
-
-			enName: 'Taichung',
-
-			timezone: 'Asia/Taipei',
-
+			name: '順德',
+			enName: 'Shunde',
+			timezone: 'Asia/Shanghai',
 			tag: 'CST UTC+8',
-
 			diffText: '與香港相同時區',
-
-			lat: 24.1477,
-
-			lng: 120.6736
-
+			lat: 22.8062,
+			lng: 113.2982
 		};
+
 
 		// add city step 1	
 		const INTL_CITIES = {
@@ -3270,7 +3259,7 @@
 			document.getElementById('intl-tz-diff-text').innerText = config.diffText;
 
 			try {
-				const url = `https://api.open-meteo.com/v1/forecast?latitude=${config.lat}&longitude=${config.lng}&current_weather=true&daily=weathercode,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,uv_index_max&hourly=relativehumidity_2m,rain&timezone=${encodeURIComponent(config.timezone)}`;
+				const url = `https://api.open-meteo.com/v1/forecast?latitude=${config.lat}&longitude=${config.lng}&current_weather=true&daily=weathercode,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,uv_index_max&hourly=relativehumidity_2m,rain&timezone=${encodeURIComponent(config.timezone)}&forecast_days=8`;
 				const res = await fetch(url);
 				const data = await res.json();
 
@@ -3372,7 +3361,7 @@
 			const container = document.getElementById('intl-forecast-container');
 			if (!container) return;
 
-			const daysCount = Math.min(5, daily.time.length);
+			const daysCount = Math.min(8, daily.time.length);
 			let html = '';
 
 			for (let i = 0; i < daysCount; i++) {
