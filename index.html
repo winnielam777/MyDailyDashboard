@@ -9,8 +9,8 @@
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 	<script>
 		const APP_NAME = '出門前睇睇';
-		const APP_VERSION = 'v31.4.3';
-		const BUILD_DATE = '2026-12-23 16:43';
+		const APP_VERSION = 'v31.4.4';
+		const BUILD_DATE = '2026-12-23 16:55';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -1432,6 +1432,16 @@
 
 		// International City Config (Default: 福岡 Fukuoka)
 		let currentIntlCityKey = 'custom';
+
+		// ======================================================
+		// v31.4.0 Step 3A - International City Persistence
+		// ======================================================
+
+		// Storage key for last selected international city
+		const SELECTED_INTL_CITY_STORAGE_KEY =
+			'selectedIntlCity';
+
+		// End v31.4.0 Step 3A variables		
 
 		// const CURRENT_TRIP_CITY = {
 		// Change custom trip city
@@ -3510,6 +3520,74 @@
 
 			container.innerHTML = mockHtml;
 		}
+
+		// ======================================================
+		// v31.4.0 Step 3A - International City Storage Functions
+		// ======================================================
+
+		// Save selected international city
+		function saveSelectedIntlCity(cityKey) {
+
+			// Only save registered city keys
+			if (!Object.prototype.hasOwnProperty.call(INTL_CITIES, cityKey)) {
+				console.warn(
+					'Invalid international city key:',
+					cityKey
+				);
+				return;
+			}
+
+			try {
+
+				localStorage.setItem(
+					SELECTED_INTL_CITY_STORAGE_KEY,
+					cityKey
+				);
+
+			} catch (err) {
+
+				console.warn(
+					'Save selected international city failed',
+					err
+				);
+			}
+		}
+
+
+		// Load previously selected international city
+		function loadSelectedIntlCity() {
+
+			try {
+
+				const savedCityKey = localStorage.getItem(
+					SELECTED_INTL_CITY_STORAGE_KEY
+				);
+
+				// Return saved city only if it still exists
+				if (
+					savedCityKey &&
+					Object.prototype.hasOwnProperty.call(
+						INTL_CITIES,
+						savedCityKey
+					)
+				) {
+					return savedCityKey;
+				}
+
+			} catch (err) {
+
+				console.warn(
+					'Load selected international city failed',
+					err
+				);
+			}
+
+			// Default to Custom Trip
+			return 'custom';
+		}
+
+		// End v31.4.0 Step 3A
+
 
 		function changeIntlCity(cityKey) {
 			currentIntlCityKey = cityKey;
