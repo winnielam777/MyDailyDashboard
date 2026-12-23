@@ -9,8 +9,8 @@
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 	<script>
 		const APP_NAME = '出門前睇睇';
-		const APP_VERSION = 'v31.4.4';
-		const BUILD_DATE = '2026-12-23 16:55';
+		const APP_VERSION = 'v31.4.5';
+		const BUILD_DATE = '2026-12-23 17:15';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -3589,8 +3589,26 @@
 		// End v31.4.0 Step 3A
 
 
+		// ======================================================
+		// v31.4.0 Step 3B - Auto-save International City
+		// ======================================================
+
 		function changeIntlCity(cityKey) {
+
+			if (!Object.prototype.hasOwnProperty.call(
+				INTL_CITIES,
+				cityKey
+			)) {
+				console.warn('Invalid city:', cityKey);
+				return;
+			}
+
 			currentIntlCityKey = cityKey;
+
+			// Save selected city
+			saveSelectedIntlCity(cityKey);
+
+			// Update weather
 			fetchIntlCityWeather(cityKey);
 		}
 
@@ -5396,7 +5414,25 @@
 			startBusCountdownLoop();
 
 			// 5. Fetch default international city (福岡 Fukuoka)
+			// ======================================================
+			// v31.4.0 Step 3C - Restore Selected International City
+			// ======================================================
+
+			// Load previously selected city
+			currentIntlCityKey = loadSelectedIntlCity();
+
+			// Synchronise dropdown with restored city
+			const intlCityDropdown =
+				document.getElementById('intl-city-select');
+
+			if (intlCityDropdown) {
+				intlCityDropdown.value = currentIntlCityKey;
+			}
+
+			// Load weather for restored city
 			fetchIntlCityWeather(currentIntlCityKey);
+
+			// End v31.4.0 Step 3C
 
 			// Auto-refresh weather every 30 minutes
 			setInterval(fetchHKWeather, 30 * 60 * 1000);
