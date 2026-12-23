@@ -10,7 +10,7 @@
 	<script>
 		const APP_NAME = '出門前睇睇';
 		const APP_VERSION = 'v31.4.3';
-		const BUILD_DATE = '2026-12-23 16:37';
+		const BUILD_DATE = '2026-12-23 16:43';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -886,7 +886,7 @@
 						</div>
 
 						<!-- Clear Button (UI only for Step 2A) -->
-						<button id="clear-recent-stops-btn" type="button" class="px-2 py-1 rounded-md
+						<button id="clear-recent-stops-btn" type="button" onclick="clearRecentBusStops()" class="px-2 py-1 rounded-md
 								bg-rose-900/40 hover:bg-rose-800/60
 								border border-rose-800
 								text-rose-300 text-[11px] font-semibold
@@ -4295,6 +4295,41 @@
 		}
 
 		// End v31.2.0 Step 3B
+
+		// ======================================================
+		// v31.4.0 Step 2B - Clear Recent Bus Stops
+		// ======================================================
+
+		function clearRecentBusStops() {
+
+			// No records to clear
+			if (!recentBusStops || recentBusStops.length === 0) {
+				return;
+			}
+
+			// Ask for confirmation
+			const confirmed = window.confirm(
+				'確定要清除所有最近使用站點記錄嗎？\n\n此操作不會影響收藏站點或常用路線。'
+			);
+
+			// Cancel: keep existing records
+			if (!confirmed) {
+				return;
+			}
+
+			// Clear Recent Stops only
+			recentBusStops = [];
+
+			// Save empty list to localStorage
+			saveRecentBusStops();
+
+			// Refresh Settings display
+			renderRecentBusStops();
+
+			console.log('Recent bus stops cleared');
+		}
+
+		// End v31.4.0 Step 2B
 
 		// ======================================================
 		// v31.4.0 Step 1B - Favourite Routes Management Display
