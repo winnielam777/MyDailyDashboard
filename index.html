@@ -10,7 +10,7 @@
 	<script>
 		const APP_NAME = '出門前睇睇';
 		const APP_VERSION = 'v31.4.2';
-		const BUILD_DATE = '2026-12-23 16:16';
+		const BUILD_DATE = '2026-12-23 16:20';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -4344,10 +4344,48 @@
 
 				routeText.textContent = route;
 
+				// ======================================================
+				// v31.4.0 Step 1C - Remove Favourite Route Button
+				// ======================================================
+
+				// Create Remove button
+				const removeButton = document.createElement('button');
+
+				removeButton.type = 'button';
+
+				removeButton.className =
+					'ml-auto px-3 py-1.5 rounded-lg ' +
+					'bg-rose-900/60 hover:bg-rose-800 ' +
+					'border border-rose-700 ' +
+					'text-rose-200 text-xs font-bold ' +
+					'shrink-0 transition-colors';
+
+				removeButton.textContent = '取消收藏';
+
+				// Remove selected favourite route
+				removeButton.addEventListener('click', () => {
+
+					// Only remove if still favourited
+					if (favouriteRoutes.includes(route)) {
+
+						toggleFavouriteRoute(route);
+
+						// Update Settings popup
+						renderFavouriteRoutes();
+
+						// Update ETA star and priority sorting
+						renderBusEtaList();
+					}
+				});
+
+				// Add row elements
 				row.appendChild(star);
 				row.appendChild(routeText);
+				row.appendChild(removeButton);
 
 				container.appendChild(row);
+
+				// End v31.4.0 Step 1C
 			});
 		}
 
