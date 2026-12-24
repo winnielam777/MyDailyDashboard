@@ -4,13 +4,13 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-	<title>出街前一睇</title>
+	<title>出門前睇睇</title>
 	<script src="https://cdn.tailwindcss.com"></script>
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 	<script>
 		const APP_NAME = '出門前睇睇';
-		const APP_VERSION = 'v31.4.6';
-		const BUILD_DATE = '2026-12-23 17:25';
+		const APP_VERSION = 'v31.4.7';
+		const BUILD_DATE = '2026-12-24 9:56';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -1468,6 +1468,18 @@
 		let citybusGlobalStops = [];
 		let cachedBusEtas = [];
 
+		// ======================================================
+		// v31.4.0 Step 5B - HK Weather Trend Data
+		// ======================================================
+
+		let hkWeatherTrendData = {
+			dates: [],
+			maxTemps: [],
+			minTemps: [],
+			maxHumidity: [],
+			minHumidity: []
+		};
+
 		// v30.2 Bus Cache
 		let lastGoodBusEtas = [];
 		let lastGoodBusTime = null;
@@ -1703,7 +1715,11 @@
 				const fndData = await fndRes.json();
 
 				if (fndData.weatherForecast) {
+
 					renderHKForecastTable(fndData.weatherForecast);
+
+					// v31.4.0 Step 5B - Prepare chart data
+					prepareHKWeatherTrendData(fndData.weatherForecast);
 				}
 			} catch (err) {
 				console.warn("HKO forecast fallback", err);
@@ -1712,6 +1728,49 @@
 				if (syncIcon) syncIcon.classList.remove('animate-spin');
 			}
 		}
+
+		// ======================================================
+		// v31.4.0 Step 5B - Prepare HK 9-Day Trend Data
+		// ======================================================
+
+		function prepareHKWeatherTrendData(forecastList) {
+
+			if (!Array.isArray(forecastList)) {
+				console.warn('Invalid HK forecast data');
+				return;
+			}
+
+			const forecastDays = forecastList.slice(0, 9);
+
+			hkWeatherTrendData = {
+				dates: forecastDays.map(item =>
+					item.forecastDate || ''
+				),
+
+				maxTemps: forecastDays.map(item =>
+					Number(item.forecastMaxtemp?.value)
+				),
+
+				minTemps: forecastDays.map(item =>
+					Number(item.forecastMintemp?.value)
+				),
+
+				maxHumidity: forecastDays.map(item =>
+					Number(item.forecastMaxrh?.value)
+				),
+
+				minHumidity: forecastDays.map(item =>
+					Number(item.forecastMinrh?.value)
+				)
+			};
+
+			console.log(
+				'HK 9-Day Trend Data Prepared:',
+				hkWeatherTrendData
+			);
+		}
+
+		// End v31.4.0 Step 5B
 
 		function renderHKForecastTable(forecastList) {
 			const table = document.getElementById('hk-forecast-table');
