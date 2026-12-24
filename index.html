@@ -11,8 +11,8 @@
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 	<script>
 		const APP_NAME = '出門前睇睇';
-		const APP_VERSION = 'v31.4.8';
-		const BUILD_DATE = '2026-12-24 10:18';
+		const APP_VERSION = 'v31.4.9';
+		const BUILD_DATE = '2026-12-24 10:28';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -638,9 +638,10 @@
 									💧 相對濕度趨勢
 								</div>
 
-								<div id="hk-humidity-chart-container" class="text-[11px] text-slate-500">
+								<!-- v31.4.0 Step 5D - Humidity Chart -->
+								<div id="hk-humidity-chart-container" class="relative w-full h-[220px] sm:h-[260px]">
 
-									圖表將顯示於此
+									<canvas id="hk-humidity-chart"></canvas>
 
 								</div>
 
@@ -1724,9 +1725,12 @@
 
 					prepareHKWeatherTrendData(fndData.weatherForecast);
 
-					// v31.4.0 Step 5C
 					renderHKTempChart();
+
+					// v31.4.0 Step 5D - Update humidity chart
+					renderHKHumidityChart();
 				}
+
 			} catch (err) {
 				console.warn("HKO forecast fallback", err);
 				renderHKForecastFallback();
@@ -1905,8 +1909,145 @@
 				}
 			});
 		}
-
 		// End v31.4.0 Step 5C
+
+		// ======================================================
+		// v31.4.0 Step 5D - HK 9-Day Humidity Line Chart
+		// ======================================================
+
+		let hkHumidityChart = null;
+
+		function renderHKHumidityChart() {
+
+			const canvas =
+				document.getElementById('hk-humidity-chart');
+
+			if (!canvas || typeof Chart === 'undefined') {
+				console.warn('HK humidity chart unavailable');
+				return;
+			}
+
+			const data = hkWeatherTrendData;
+
+			if (!data || !data.dates || data.dates.length === 0) {
+				return;
+			}
+
+			// Convert YYYYMMDD to MM/DD
+			const labels = data.dates.map(date => {
+
+				const text = String(date);
+
+				if (text.length !== 8) {
+					return text;
+				}
+
+				return `${text.slice(4, 6)}/${text.slice(6, 8)}`;
+			});
+
+			// Destroy previous chart before creating a new one
+			if (hkHumidityChart) {
+				hkHumidityChart.destroy();
+				hkHumidityChart = null;
+			}
+
+			hkHumidityChart = new Chart(canvas, {
+
+				type: 'line',
+
+				data: {
+					labels: labels,
+
+					datasets: [
+						{
+							label: '最高相對濕度',
+							data: data.maxHumidity,
+							borderColor: '#34d399',
+							backgroundColor: '#34d399',
+							borderWidth: 2,
+							tension: 0.3,
+							pointRadius: 3,
+							pointHoverRadius: 5,
+							fill: false
+						},
+						{
+							label: '最低相對濕度',
+							data: data.minHumidity,
+							borderColor: '#a78bfa',
+							backgroundColor: '#a78bfa',
+							borderWidth: 2,
+							tension: 0.3,
+							pointRadius: 3,
+							pointHoverRadius: 5,
+							fill: false
+						}
+					]
+				},
+
+				options: {
+					responsive: true,
+					maintainAspectRatio: false,
+
+					interaction: {
+						mode: 'index',
+						intersect: false
+					},
+
+					plugins: {
+						legend: {
+							position: 'top',
+							labels: {
+								color: '#cbd5e1',
+								boxWidth: 12,
+								font: {
+									size: 11
+								}
+							}
+						},
+
+						tooltip: {
+							callbacks: {
+								label: function (context) {
+									return `${context.dataset.label}: ${context.parsed.y}%`;
+								}
+							}
+						}
+					},
+
+					scales: {
+						x: {
+							ticks: {
+								color: '#94a3b8',
+								maxRotation: 0,
+								font: {
+									size: 10
+								}
+							},
+							grid: {
+								color: 'rgba(148,163,184,0.08)'
+							}
+						},
+
+						y: {
+							min: 0,
+							max: 100,
+
+							ticks: {
+								color: '#94a3b8',
+								callback: value => `${value}%`
+							},
+
+							grid: {
+								color: 'rgba(148,163,184,0.12)'
+							}
+						}
+					}
+				}
+			});
+		}
+
+		// End v31.4.0 Step 5D
+
 
 		function renderHKForecastTable(forecastList) {
 			const table = document.getElementById('hk-forecast-table');
