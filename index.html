@@ -6,11 +6,13 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 	<title>出門前睇睇</title>
 	<script src="https://cdn.tailwindcss.com"></script>
+	<!-- v31.4.0 Step 5C - Chart.js -->
+	<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 	<script>
 		const APP_NAME = '出門前睇睇';
-		const APP_VERSION = 'v31.4.7';
-		const BUILD_DATE = '2026-12-24 9:56';
+		const APP_VERSION = 'v31.4.8';
+		const BUILD_DATE = '2026-12-24 10:18';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -618,11 +620,13 @@
 									🌡️ 氣溫趨勢
 								</div>
 
-								<div id="hk-temp-chart-container" class="text-[11px] text-slate-500">
+								<!-- v31.4.0 Step 5C - Temperature Chart -->
+								<div id="hk-temp-chart-container" class="relative w-full h-[220px] sm:h-[260px]">
 
-									圖表將顯示於此
+									<canvas id="hk-temp-chart"></canvas>
 
 								</div>
+
 
 							</div>
 
@@ -1718,8 +1722,10 @@
 
 					renderHKForecastTable(fndData.weatherForecast);
 
-					// v31.4.0 Step 5B - Prepare chart data
 					prepareHKWeatherTrendData(fndData.weatherForecast);
+
+					// v31.4.0 Step 5C
+					renderHKTempChart();
 				}
 			} catch (err) {
 				console.warn("HKO forecast fallback", err);
@@ -1769,8 +1775,138 @@
 				hkWeatherTrendData
 			);
 		}
-
 		// End v31.4.0 Step 5B
+
+		// ======================================================
+		// v31.4.0 Step 5C - HK 9-Day Temperature Line Chart
+		// ======================================================
+
+		let hkTempChart = null;
+
+		function renderHKTempChart() {
+
+			const canvas = document.getElementById('hk-temp-chart');
+
+			if (!canvas || typeof Chart === 'undefined') {
+				console.warn('HK temperature chart unavailable');
+				return;
+			}
+
+			const data = hkWeatherTrendData;
+
+			if (!data || !data.dates || data.dates.length === 0) {
+				return;
+			}
+
+			// Convert YYYYMMDD to MM/DD
+			const labels = data.dates.map(date => {
+				const text = String(date);
+
+				if (text.length !== 8) {
+					return text;
+				}
+
+				return `${text.slice(4, 6)}/${text.slice(6, 8)}`;
+			});
+
+			// Remove previous chart before creating another
+			if (hkTempChart) {
+				hkTempChart.destroy();
+				hkTempChart = null;
+			}
+
+			hkTempChart = new Chart(canvas, {
+
+				type: 'line',
+
+				data: {
+					labels: labels,
+
+					datasets: [
+						{
+							label: '最高氣溫',
+							data: data.maxTemps,
+							borderColor: '#fb7185',
+							backgroundColor: '#fb7185',
+							borderWidth: 2,
+							tension: 0.3,
+							pointRadius: 3,
+							pointHoverRadius: 5,
+							fill: false
+						},
+						{
+							label: '最低氣溫',
+							data: data.minTemps,
+							borderColor: '#38bdf8',
+							backgroundColor: '#38bdf8',
+							borderWidth: 2,
+							tension: 0.3,
+							pointRadius: 3,
+							pointHoverRadius: 5,
+							fill: false
+						}
+					]
+				},
+
+				options: {
+					responsive: true,
+					maintainAspectRatio: false,
+
+					interaction: {
+						mode: 'index',
+						intersect: false
+					},
+
+					plugins: {
+						legend: {
+							position: 'top',
+							labels: {
+								color: '#cbd5e1',
+								boxWidth: 12,
+								font: {
+									size: 11
+								}
+							}
+						},
+
+						tooltip: {
+							callbacks: {
+								label: function (context) {
+									return `${context.dataset.label}: ${context.parsed.y}°C`;
+								}
+							}
+						}
+					},
+
+					scales: {
+						x: {
+							ticks: {
+								color: '#94a3b8',
+								maxRotation: 0,
+								font: {
+									size: 10
+								}
+							},
+							grid: {
+								color: 'rgba(148,163,184,0.08)'
+							}
+						},
+
+						y: {
+							ticks: {
+								color: '#94a3b8',
+								callback: value => `${value}°`
+							},
+							grid: {
+								color: 'rgba(148,163,184,0.12)'
+							}
+						}
+					}
+				}
+			});
+		}
+
+		// End v31.4.0 Step 5C
 
 		function renderHKForecastTable(forecastList) {
 			const table = document.getElementById('hk-forecast-table');
