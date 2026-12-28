@@ -11,8 +11,8 @@
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 	<script>
 		const APP_NAME = '出門前睇睇';
-		const APP_VERSION = 'v31.5.6';
-		const BUILD_DATE = '2026-12-28 16:23';
+		const APP_VERSION = 'v31.5.8';
+		const BUILD_DATE = '2026-12-28 17:04';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -490,6 +490,22 @@
 							<i class="fa-solid fa-rotate-right text-[11px]" id="icon-kmb-sync" aria-hidden="true"></i>
 
 						</button>
+
+						<!-- ======================================================
+							v31.5.0 Step 2C - ETA Display Mode Toggle
+							====================================================== -->
+
+						<button id="eta-display-mode-btn" type="button" onclick="toggleEtaDisplayMode()" class="h-8 w-8 rounded
+								bg-slate-800 hover:bg-slate-700
+								border border-slate-600
+								text-xs text-amber-300 font-bold
+								inline-flex items-center justify-center
+								shrink-0 transition-colors" title="切換 ETA 顯示模式" aria-label="切換 ETA 顯示模式">
+
+							分
+
+						</button>
+
 						<!-- v31.5.0 Step 1E.1 - Standardised Countdown Height -->
 						<span id="kmb-countdown-badge" class="h-8 px-2 rounded
 									bg-rose-950/80 text-rose-300
@@ -3099,8 +3115,76 @@
 
 			return etaDisplayMode;
 		}
-
 		// End v31.5.0 Step 2B
+
+		// ======================================================
+		// v31.5.0 Step 2C - ETA Display Mode Button
+		// ======================================================
+
+		// Update ETA mode button appearance
+		function updateEtaDisplayModeButton() {
+
+			const button = document.getElementById(
+				'eta-display-mode-btn'
+			);
+
+			if (!button) {
+				return;
+			}
+
+			const isTimeMode = etaDisplayMode === 'time';
+
+			// Display current mode
+			button.textContent = isTimeMode ? '時' : '分';
+
+			// Tooltip
+			const description = isTimeMode
+				? '目前：預計到站時間，點擊切換至倒數分鐘'
+				: '目前：倒數分鐘，點擊切換至預計到站時間';
+
+			button.title = description;
+			button.setAttribute('aria-label', description);
+
+			// Highlight exact-time mode
+			button.classList.toggle(
+				'text-cyan-300',
+				isTimeMode
+			);
+
+			button.classList.toggle(
+				'text-amber-300',
+				!isTimeMode
+			);
+		}
+
+
+		// Toggle and save ETA display mode
+		function toggleEtaDisplayMode() {
+
+			const nextMode =
+				etaDisplayMode === 'minutes'
+					? 'time'
+					: 'minutes';
+
+			// Save selected mode
+			const saved = saveEtaDisplayMode(nextMode);
+
+			if (!saved) {
+				return;
+			}
+
+			// Update button appearance
+			updateEtaDisplayModeButton();
+
+			// v31.5.0 Step 2D - Refresh ETA display immediately
+			renderBusEtaList();
+
+			console.log(
+				'ETA display mode:',
+				etaDisplayMode
+			);
+		}
+		// End v31.5.0 Step 2C
 
 		// Render layout matching the user's screenshot format: e.g. "16分 35分 55分" or "即將到站 18分 36分"
 		function renderBusEtaList() {
@@ -3169,9 +3253,12 @@
 								eta.timestamp
 							);
 
+						// v31.5.0 Step 2D - Preserve original ETA timestamp
 						return {
 
 							...calc,
+
+							timestamp: eta.timestamp,
 
 							direction:
 								eta.direction,
@@ -3196,21 +3283,44 @@
 								? '↩'
 								: '';
 
+						// ======================================================
+						// v31.5.0 Step 2D - ETA Display Mode
+						// ======================================================
+
+						// Exact arrival time mode
+						if (etaDisplayMode === 'time') {
+
+							const arrivalTime = new Date(
+								e.timestamp
+							).toLocaleTimeString('en-GB', {
+								timeZone: 'Asia/Hong_Kong',
+								hour: '2-digit',
+								minute: '2-digit',
+								hour12: false
+							});
+
+							return `
+										<span class="font-mono font-bold text-cyan-300 text-base sm:text-lg">
+											${arrivalTime}${marker}
+										</span>
+									`;
+						}
+
+						// Existing minutes mode
 						if (e.status === 'arriving') {
 
 							return `
-								<span class="text-rose-400 font-black animate-pulse">
-									即將到站${marker}
-								</span>
-							`;
-
+										<span class="text-rose-400 font-black animate-pulse">
+											即將到站${marker}
+										</span>
+									`;
 						}
 
 						return `
-							<span class="font-mono font-bold text-amber-300 text-base sm:text-lg">
-								${e.text}${marker}
-							</span>
-						`;
+									<span class="font-mono font-bold text-amber-300 text-base sm:text-lg">
+										${e.text}${marker}
+									</span>
+								`;
 
 					}).join(
 						' <span class="text-slate-600 font-sans text-xs mx-1"></span> '
@@ -6017,6 +6127,9 @@
 
 			// v31.5.0 Step 2B - Restore ETA display mode
 			loadEtaDisplayMode();
+
+			// v31.5.0 Step 2C - Restore ETA button appearance
+			updateEtaDisplayModeButton();
 
 			loadBusCache();
 
