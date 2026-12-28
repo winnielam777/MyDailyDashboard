@@ -11,8 +11,8 @@
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 	<script>
 		const APP_NAME = '出門前睇睇';
-		const APP_VERSION = 'v31.5.5';
-		const BUILD_DATE = '2026-12-28 15:16';
+		const APP_VERSION = 'v31.5.6';
+		const BUILD_DATE = '2026-12-28 16:23';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -1509,6 +1509,15 @@
 		let kmbGlobalStops = [];
 		let citybusGlobalStops = [];
 		let cachedBusEtas = [];
+
+		// ======================================================
+		// v31.5.0 Step 2B - ETA Display Mode Storage
+		// ======================================================
+		// Storage key
+		const ETA_DISPLAY_MODE_STORAGE_KEY = 'etaDisplayMode';
+		// Valid modes: 'minutes' or 'time'
+		// Default: remaining minutes
+		let etaDisplayMode = 'minutes';
 
 		// ======================================================
 		// v31.4.0 Step 5B - HK Weather Trend Data
@@ -3022,6 +3031,76 @@
 			const mins = Math.ceil(diff / 60000);
 			return {status: 'normal', text: `${mins}分`, minutes: mins};
 		}
+
+		// ======================================================
+		// v31.5.0 Step 2B - ETA Display Mode Storage Functions
+		// ======================================================
+
+		// Save ETA display mode
+		function saveEtaDisplayMode(mode) {
+
+			// Accept only supported modes
+			if (mode !== 'minutes' && mode !== 'time') {
+				console.warn('Invalid ETA display mode:', mode);
+				return false;
+			}
+
+			try {
+
+				localStorage.setItem(
+					ETA_DISPLAY_MODE_STORAGE_KEY,
+					mode
+				);
+
+				etaDisplayMode = mode;
+
+				return true;
+
+			} catch (err) {
+
+				console.warn(
+					'Save ETA display mode failed',
+					err
+				);
+
+				return false;
+			}
+		}
+
+
+		// Load ETA display mode
+		function loadEtaDisplayMode() {
+
+			try {
+
+				const savedMode = localStorage.getItem(
+					ETA_DISPLAY_MODE_STORAGE_KEY
+				);
+
+				if (savedMode === 'minutes' || savedMode === 'time') {
+
+					etaDisplayMode = savedMode;
+
+				} else {
+
+					etaDisplayMode = 'minutes';
+
+				}
+
+			} catch (err) {
+
+				console.warn(
+					'Load ETA display mode failed',
+					err
+				);
+
+				etaDisplayMode = 'minutes';
+			}
+
+			return etaDisplayMode;
+		}
+
+		// End v31.5.0 Step 2B
 
 		// Render layout matching the user's screenshot format: e.g. "16分 35分 55分" or "即將到站 18分 36分"
 		function renderBusEtaList() {
@@ -5935,6 +6014,9 @@
 
 			// v31.3.0 - Load global favourite routes
 			loadFavouriteRoutes();
+
+			// v31.5.0 Step 2B - Restore ETA display mode
+			loadEtaDisplayMode();
 
 			loadBusCache();
 
