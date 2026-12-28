@@ -11,8 +11,8 @@
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 	<script>
 		const APP_NAME = '出門前睇睇';
-		const APP_VERSION = 'v31.5.8';
-		const BUILD_DATE = '2026-12-28 17:04';
+		const APP_VERSION = 'v31.5.9';
+		const BUILD_DATE = '2026-12-28 17:21';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -3287,6 +3287,20 @@
 						// v31.5.0 Step 2D - ETA Display Mode
 						// ======================================================
 
+						// ======================================================
+						// v31.5.0 Step 2D.1 - Arriving Status for Both Modes
+						// ======================================================
+
+						// Arriving status takes priority in both modes
+						if (e.status === 'arriving') {
+
+							return `
+								<span class="text-rose-400 font-black animate-pulse">
+									即將到站${marker}
+								</span>
+							`;
+						}
+
 						// Exact arrival time mode
 						if (etaDisplayMode === 'time') {
 
@@ -3300,27 +3314,18 @@
 							});
 
 							return `
-										<span class="font-mono font-bold text-cyan-300 text-base sm:text-lg">
-											${arrivalTime}${marker}
-										</span>
-									`;
+								<span class="font-mono font-bold text-cyan-300 text-base sm:text-lg">
+									${arrivalTime}${marker}
+								</span>
+							`;
 						}
 
-						// Existing minutes mode
-						if (e.status === 'arriving') {
-
-							return `
-										<span class="text-rose-400 font-black animate-pulse">
-											即將到站${marker}
-										</span>
-									`;
-						}
-
+						// Minutes mode (existing behaviour)
 						return `
-									<span class="font-mono font-bold text-amber-300 text-base sm:text-lg">
-										${e.text}${marker}
-									</span>
-								`;
+							<span class="font-mono font-bold text-amber-300 text-base sm:text-lg">
+								${e.text}${marker}
+							</span>
+						`;
 
 					}).join(
 						' <span class="text-slate-600 font-sans text-xs mx-1"></span> '
