@@ -11,8 +11,7 @@
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 	<script>
 		const APP_NAME = '出門前睇睇';
-		const APP_VERSION = 'v31.5.3';
-		const BUILD_DATE = '2026-12-28 14:50';
+		const APP_VERSION = 'v31.5.4';0503';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -4733,6 +4732,9 @@
 				);
 
 			saveRecentBusStops();
+
+			// v31.5.0 Step 1D - Sync Quick Switch
+			renderRecentStopsQuickSwitch();
 		}
 
 		// ======================================================
@@ -4957,6 +4959,10 @@
 
 			// Refresh Settings display
 			renderRecentBusStops();
+
+			// v31.5.4 Step 1D - Clear Quick Switch options
+			renderRecentStopsQuickSwitch();
+
 
 			console.log('Recent bus stops cleared');
 		}
