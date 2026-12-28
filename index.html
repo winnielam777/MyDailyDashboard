@@ -11,8 +11,8 @@
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 	<script>
 		const APP_NAME = '出門前睇睇';
-		const APP_VERSION = 'v31.5.4';
-		const BUILD_DATE = '2026-12-28 15:08';
+		const APP_VERSION = 'v31.5.5';
+		const BUILD_DATE = '2026-12-28 15:16';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -490,8 +490,13 @@
 							<i class="fa-solid fa-rotate-right text-[11px]" id="icon-kmb-sync" aria-hidden="true"></i>
 
 						</button>
-						<span id="kmb-countdown-badge"
-							class="text-[10px] font-mono bg-rose-950/80 text-rose-300 px-1.5 py-0.5 rounded border border-rose-800">
+						<!-- v31.5.0 Step 1E.1 - Standardised Countdown Height -->
+						<span id="kmb-countdown-badge" class="h-8 px-2 rounded
+									bg-rose-950/80 text-rose-300
+									border border-rose-800
+									text-[10px] font-mono
+									inline-flex items-center justify-center
+									shrink-0">
 							60s
 						</span>
 					</div>
