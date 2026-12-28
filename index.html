@@ -11,8 +11,8 @@
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 	<script>
 		const APP_NAME = '出門前睇睇';
-		const APP_VERSION = 'v31.4.9';
-		const BUILD_DATE = '2026-12-24 10:28';
+		const APP_VERSION = 'v31.5.3';
+		const BUILD_DATE = '2026-12-28 14:50';
 		tailwind.config = {
 			theme: {
 				extend: {
@@ -438,25 +438,57 @@
 						<h2 class="text-base font-bold text-white tracking-wide">九巴預計到站時間</h2>
 					</div>
 
-					<div class="flex items-center space-x-2">
-						<button onclick="openStopModal()"
-							class="px-2.5 py-1 rounded bg-rose-900/40 hover:bg-rose-800/60 border border-rose-700/80 text-xs text-rose-200 font-medium flex items-center gap-1 transition-colors">
+					<!-- v31.5.0 Step 1A - Compact KMB Header Controls -->
+					<div class="flex items-center gap-1 sm:gap-1.5 flex-wrap">
+
+						<button onclick="openStopModal()" class="h-8 px-2 rounded
+									bg-rose-900/40 hover:bg-rose-800/60
+									border border-rose-700/80
+									text-xs text-rose-200 font-medium
+									inline-flex items-center justify-center gap-1
+									whitespace-nowrap transition-colors">
 							<i class="fa-solid fa-sliders text-[11px]"></i>
 							<span>設定巴士站</span>
 						</button>
-						<button onclick="openKmbSearchModal()"
-							class="px-2.5 py-1 rounded bg-sky-900/40 hover:bg-sky-800/60 border border-sky-700/80 text-xs text-sky-200 font-medium flex items-center gap-1 transition-colors">
+						<button onclick="openKmbSearchModal()" class="h-8 px-2 rounded
+									bg-sky-900/40 hover:bg-sky-800/60
+									border border-sky-700/80
+									text-xs text-sky-200 font-medium
+									inline-flex items-center justify-center gap-1
+									whitespace-nowrap transition-colors">
 
 							<i class="fa-solid fa-magnifying-glass text-[11px]"></i>
 
 							<span>
-								搜尋全港九巴站點
+								搜尋
 							</span>
 						</button>
-						<button onclick="fetchKmbEta(true)"
-							class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs text-slate-200 font-medium flex items-center gap-1 transition-colors">
-							<i class="fa-solid fa-rotate-right text-[11px]" id="icon-kmb-sync"></i>
-							<span>重新整理</span>
+						<!-- ======================================================
+							v31.5.0 Step 1A - Recent Stops Quick Switch
+							Future: ETA display mode toggle button
+							====================================================== -->
+						<select id="recent-stops-quick-switch" onchange="onRecentStopsQuickSwitch(this.value)" class="h-8 px-2 rounded
+									bg-slate-800 border border-slate-700
+									text-slate-200 text-xs font-semibold
+									max-w-[130px] sm:max-w-[170px]
+									focus:ring-1 focus:ring-cyan-500
+									focus:outline-none" aria-label="快速切換最近使用站點">
+
+							<option value="" selected>
+								🕘 最近站點
+							</option>
+						</select>
+						<!-- v31.5.0 Step 1A - Compact Refresh Button -->
+						<button type="button" onclick="fetchKmbEta(true)" title="重新整理巴士到站時間" aria-label="重新整理巴士到站時間"
+							class="h-8 w-8 rounded
+								bg-slate-800 hover:bg-slate-700
+								border border-slate-600
+								text-xs text-slate-200
+								inline-flex items-center justify-center
+								shrink-0 transition-colors">
+
+							<i class="fa-solid fa-rotate-right text-[11px]" id="icon-kmb-sync" aria-hidden="true"></i>
+
 						</button>
 						<span id="kmb-countdown-badge"
 							class="text-[10px] font-mono bg-rose-950/80 text-rose-300 px-1.5 py-0.5 rounded border border-rose-800">
@@ -4799,6 +4831,104 @@
 		// End v31.2.0 Step 3B
 
 		// ======================================================
+		// v31.5.0 Step 1B - Recent Stops Quick Switch Display
+		// ======================================================
+
+		function renderRecentStopsQuickSwitch() {
+
+			const dropdown = document.getElementById(
+				'recent-stops-quick-switch'
+			);
+
+			if (!dropdown) {
+				return;
+			}
+
+			// Clear existing options
+			dropdown.replaceChildren();
+
+			// Default placeholder
+			const placeholder = document.createElement('option');
+
+			placeholder.value = '';
+			placeholder.textContent = '🕘 最近站點';
+
+			dropdown.appendChild(placeholder);
+
+			// No recent stops
+			if (!Array.isArray(recentBusStops) ||
+				recentBusStops.length === 0) {
+
+				dropdown.value = '';
+				return;
+			}
+
+			// Display latest five stops
+			recentBusStops.slice(0, MAX_RECENT_STOPS).forEach(stop => {
+
+				const option = document.createElement('option');
+
+				option.value = stop.hash;
+
+				option.textContent =
+					`${stop.code || 'KMB'} · ${stop.name}`;
+
+				dropdown.appendChild(option);
+			});
+
+			// Always display placeholder until user selects a stop
+			dropdown.value = '';
+		}
+		// End v31.5.0 Step 1B
+
+		// ======================================================
+		// v31.5.0 Step 1C - Recent Stops Quick Switch
+		// ======================================================
+
+		function onRecentStopsQuickSwitch(hash) {
+
+			const dropdown = document.getElementById(
+				'recent-stops-quick-switch'
+			);
+
+			// Ignore placeholder
+			if (!hash) {
+				return;
+			}
+
+			// Check whether the selected stop exists
+			const selectedStop = recentBusStops.find(
+				stop => stop.hash === hash
+			);
+
+			if (!selectedStop) {
+
+				console.warn(
+					'Recent stop not found:',
+					hash
+				);
+
+				if (dropdown) {
+					dropdown.value = '';
+				}
+
+				return;
+			}
+
+			// Reuse existing tested stop-loading function
+			loadRecentBusStop(hash);
+
+			// Refresh dropdown list and ordering
+			renderRecentStopsQuickSwitch();
+
+			// Reset dropdown to placeholder
+			if (dropdown) {
+				dropdown.value = '';
+			}
+		}
+		// End v31.5.0 Step 1C
+
+		// ======================================================
 		// v31.4.0 Step 2B - Clear Recent Bus Stops
 		// ======================================================
 
@@ -5787,6 +5917,9 @@
 
 			// v31.2.0 - Load recent bus stops
 			loadRecentBusStops();
+
+			// v31.5.0 Step 1B - Populate Recent Stops Quick Switch
+			renderRecentStopsQuickSwitch();
 
 			// v31.3.0 - Load global favourite routes
 			loadFavouriteRoutes();
